@@ -20,7 +20,7 @@ The build used the [pinned toolchain](GUIDE.md#build-the-project). The debug and
 ./gradlew :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease --continue
 ```
 
-To check the download, save the three files and SHA256SUMS.txt from the [release page](https://github.com/AnonAmit/StatusDot/releases/tag/v1.0-preview.1) in the same directory. With Android Build Tools on your path run the following commands.
+To check the download, save the three files and SHA256SUMS.txt from the [versioned download folder](https://github.com/AnonAmit/StatusDot/tree/downloads/v1.0-preview.1) in the same directory. With Android Build Tools on your path run the following commands.
 
 ```sh
 sha256sum --check SHA256SUMS.txt
@@ -31,7 +31,7 @@ unzip -t StatusDot-1.0-preview.1-source.zip
 unzip -t StatusDot-1.0-preview.1-ui.zip
 ```
 
-GitHub also automatically provides its own source archives. Use the named ZIP files above to verify the published checksums.
+GitHub also automatically provides its own source archives. Use the named ZIP files above to verify the published checksums. The named source package includes the tagged application with updated documentation links.
 
 ## Debug build and Android emulator tests
 

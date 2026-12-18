@@ -4,7 +4,7 @@
 
 Set a time when you’ll be free, choose whose calls can ring, and preview the text callers will receive. StatusDot runs on your phone and supports Indian mobile numbers (+91), dual SIM, and replies in English, Hindi and Hinglish.
 
-**[Download the Android APK](https://github.com/AnonAmit/StatusDot/releases/download/v1.0-preview.1/StatusDot-1.0-preview.1.apk)** &nbsp; · &nbsp; [Release notes and checksums](https://github.com/AnonAmit/StatusDot/releases/tag/v1.0-preview.1) &nbsp; · &nbsp; [Setup guide](GUIDE.md) &nbsp; · &nbsp; [Screenshots](screenshots/README.md)
+**[Download the Android APK](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/StatusDot-1.0-preview.1.apk)** &nbsp; · &nbsp; [Release notes and checksums](https://github.com/AnonAmit/StatusDot/releases/tag/v1.0-preview.1) &nbsp; · &nbsp; [Setup guide](GUIDE.md) &nbsp; · &nbsp; [Screenshots](screenshots/README.md)
 
 > **1.0 preview** for Android 10 and newer. The APK uses a test signing certificate. Start with the no-send simulator. Live call handling and SMS delivery need testing with your device and carrier. Carrier charges may apply.
 
@@ -28,7 +28,7 @@ An example when you choose to share the wake time with this person
 > The person you're calling is asleep. Please call after 7:30 AM.<br>
 > Aap jinhe call kar rahe hain, woh abhi so rahe hain. 7:30 AM ke baad call karein.
 
-The mockup shows the default preview with time sharing off. [View the six original Android emulator captures](screenshots/README.md) or [download the UI pack](https://github.com/AnonAmit/StatusDot/releases/download/v1.0-preview.1/StatusDot-1.0-preview.1-ui.zip).
+The mockup shows the default preview with time sharing off. [View the six original Android emulator captures](screenshots/README.md) or [download the UI pack](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/StatusDot-1.0-preview.1-ui.zip).
 
 ## What you can customize
 
@@ -41,7 +41,7 @@ The mockup shows the default preview with time sharing off. [View the six origin
 
 ## Try it without sending a message
 
-1. [Download the preview APK](https://github.com/AnonAmit/StatusDot/releases/download/v1.0-preview.1/StatusDot-1.0-preview.1.apk). Compare its SHA-256 with [the published checksums](https://github.com/AnonAmit/StatusDot/releases/download/v1.0-preview.1/SHA256SUMS.txt) before installing. Android may ask you to allow installs from the app opening the file.
+1. [Download the preview APK](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/StatusDot-1.0-preview.1.apk). Compare its SHA-256 with [the published checksums](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/SHA256SUMS.txt) before installing. Android may ask you to allow installs from the app opening the file.
 2. Select **Explore with automation off**. Open **History → No-send simulator**.
 3. Choose **Sleeping** and **Trusted**. Set the simulated clock to 11:45 PM and the session end to 7:30 AM. Tap **Simulate call**, then **Call again +2 min** twice.
 4. Check the reply, cooldown and repeat-caller decisions. The simulator keeps separate counters and cannot send SMS.
@@ -66,7 +66,7 @@ cd StatusDot
 
 On Windows, use `.\gradlew.bat`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-[Build instructions and Nothing OS setup](GUIDE.md) · [Verification report](VERIFICATION.md) · [Source ZIP](https://github.com/AnonAmit/StatusDot/releases/download/v1.0-preview.1/StatusDot-1.0-preview.1-source.zip) · [Change log](CHANGELOG.md)
+[Build instructions and Nothing OS setup](GUIDE.md) · [Verification report](VERIFICATION.md) · [Source ZIP](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/StatusDot-1.0-preview.1-source.zip) · [Change log](CHANGELOG.md)
 
 ## Project
 
