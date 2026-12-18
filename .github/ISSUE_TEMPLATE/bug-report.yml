@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible issue with StatusDot
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "This report is public. Omit phone numbers, contacts, call logs, message content, account details and identifiers. Reproduce the issue in the no-send simulator when possible."
+  - type: input
+    id: setup
+    attributes:
+      label: StatusDot version, Android version and phone model
+      placeholder: "1.0 preview 1, Android 16, CMF Phone 2 Pro"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: "Include the profile and whether automation was paused. Do not make a live call just to file a report."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
