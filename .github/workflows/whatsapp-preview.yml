@@ -1,0 +1,52 @@
+name: StatusDot WhatsApp preview
+on:
+  push:
+    branches: ['feature/whatsapp-1.1']
+    paths: ['app/**', '*.gradle', 'gradle/**', 'gradle.properties', 'gradlew']
+permissions:
+  contents: read
+concurrency:
+  group: statusdot-preview-11
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.repository == 'AnonAmit/StatusDot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Assemble and test without a connected device
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest --continue
+      - name: Verify and package
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/StatusDot-1.1-debug.apk
+          cd dist
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs StatusDot-1.1-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 StatusDot-1.1-debug.apk
+          git archive --prefix=StatusDot/ --format=zip --output=StatusDot-1.1-source.zip HEAD
+          sha256sum StatusDot-1.1-* > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: StatusDot-1.1-preview
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: Test-reports
+          path: app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7
