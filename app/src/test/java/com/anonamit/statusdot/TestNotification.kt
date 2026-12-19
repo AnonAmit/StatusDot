@@ -9,6 +9,7 @@ import android.app.Application
 import android.os.Bundle
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.junit.Assert.*
 import org.junit.Test
@@ -34,6 +35,8 @@ class TestNotification {
             val mutable = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
             val inert = Intent().setClassName(context, "example.test.NonexistentReceiver")
             val target = PendingIntent.getBroadcast(context, 43, inert, mutable or PendingIntent.FLAG_ONE_SHOT)
+            // Robolectric 4.14 leaves the creator UID at 0 until the test supplies the sender.
+            shadowOf(requireNotNull(target)).setCreatorUid(context.applicationInfo.uid)
             val input = RemoteInput.Builder("test").build()
             n.addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Reply", target)
                 .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY).addRemoteInput(input).build())
@@ -47,6 +50,9 @@ class TestNotification {
         assertEquals(ReplyPath.DIRECT, direct.path)
         assertEquals(ReplyPath.UNSAFE, context.extractChat(n, PERSONAL_APP, now)!!.path)
         assertEquals(ReplyPath.MISSING, context.extractChat(sample(), PERSONAL_APP, now)!!.path)
+        // A matching package with a mismatched creator UID must still be rejected.
+        shadowOf(requireNotNull(n.actions.single().actionIntent)).setCreatorUid(context.applicationInfo.uid + 1)
+        assertEquals(ReplyPath.UNSAFE, context.extractChat(n, context.packageName, now)!!.path)
     }
     @Test fun privateOrAmbiguousEventsAreRejected() {
         for (n in listOf(sample(group = true), sample(uri = null, body = "+919876543210"),
