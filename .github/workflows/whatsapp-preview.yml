@@ -2,7 +2,7 @@ name: StatusDot WhatsApp preview
 on:
   push:
     branches: ['feature/whatsapp-1.1']
-    paths: ['app/**', '*.gradle', 'gradle/**', 'gradle.properties', 'gradlew']
+    paths: ['.github/workflows/whatsapp-preview.yml', 'app/**', '*.gradle', 'gradle/**', 'gradle.properties', 'gradlew']
 permissions:
   contents: read
 concurrency:
@@ -23,7 +23,10 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Prepare Android SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          fi
       - name: Assemble and test without a connected device
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest --continue
       - name: Verify and package
