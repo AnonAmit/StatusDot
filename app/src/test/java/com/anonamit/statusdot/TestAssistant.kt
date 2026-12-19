@@ -111,6 +111,19 @@ class TestAssistant {
         assertEquals(2,submitted.size)
     }
 
+    @Test fun digestClosesOnceAndRetentionDoesNotKeepIncomingText() {
+        receive()
+        receive(send("Train delayed"))
+        val dao=db.conversations()
+        assertTrue(dao.closeExcept(setOf(session.id),at,0).isEmpty())
+        assertEquals(1,dao.closeExcept(emptySet(),at,0).single().let{dao.turns(it.session,it.peer).count{turn->turn.note}})
+        assertTrue(dao.closeExcept(emptySet(),at,0).isEmpty())
+        assertNull(receive(send("hello")).answer)
+        dao.closeExcept(emptySet(),at+8*24*HOUR,at)
+        assertNull(dao.thread(session.id,"hash"))
+        assertTrue(dao.turns(session.id,"hash").isEmpty())
+    }
+
     @Test fun twoChannelsInParallel() {
         val pool=Executors.newFixedThreadPool(2)
         try {

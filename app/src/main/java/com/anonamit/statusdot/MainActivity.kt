@@ -57,20 +57,29 @@ class StatusVM(application:Application):AndroidViewModel(application) {
     }
     suspend fun watch() {
         refresh()
+        var previous:String?=null
         while(currentCoroutineContext().isActive) {
             val now=time.now
             val c=state.value
             if(c!=null) game.value=withContext(Dispatchers.IO){app.phone.game(c,now)}
             tick.value=now
-            val msLeft=c?.resolve(now,time.zone(),game.value)?.end?.minus(now)
+            val active=c?.resolve(now,time.zone(),game.value)
+            if(previous!=null && active?.id!=previous) refresh()
+            previous=active?.id
+            val msLeft=active?.end?.minus(now)
             delay(msLeft?.coerceIn(50L,5000L)?:5000L)
         }
     }
 }
 class MainActivity:ComponentActivity(){
     private val vm by viewModels<StatusVM>()
+    override fun onNewIntent(intent:android.content.Intent) {
+        super.onNewIntent(intent)
+        if(intent.action==DIGEST)vm.app.digestReady.value="open"
+    }
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
+        if(savedInstanceState==null && intent.action==DIGEST)vm.app.digestReady.value="open"
         if(Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(false)
         enableEdgeToEdge()
         setContent {
@@ -116,13 +125,22 @@ private val routes=listOf("Home","Schedule","History","Settings")
     val activity=androidx.activity.compose.LocalActivity.current
     LaunchedEffect(route,c.privateMode) {
         val flag=android.view.WindowManager.LayoutParams.FLAG_SECURE
-        if(route=="People" || (route=="History" && !c.privateMode)) activity?.window?.addFlags(flag)
+        if(route in listOf("People","Digest","AI","AiTest") || (route=="History" && !c.privateMode)) activity?.window?.addFlags(flag)
         else activity?.window?.clearFlags(flag)
     }
     var draft by remember { mutableStateOf<Draft?>(null) }
     var rule by remember { mutableStateOf<Rule?>(null) }
     val open:(Draft)->Unit={draft=it}
     val go:(String)->Unit={target->nav.navigate(target){launchSingleTop=true; if(target in routes) popUpTo("Home")}}
+    val wake by vm.app.digestReady.collectAsStateWithLifecycle()
+    LaunchedEffect(wake) {
+        if(wake!=null) {
+            draft=null
+            rule=null
+            go("Digest")
+            vm.app.digestReady.value=null
+        }
+    }
     Scaffold(containerColor=base,contentColor=ink,
         topBar={
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal=20.dp,vertical=4.dp),
@@ -145,6 +163,7 @@ private val routes=listOf("Home","Schedule","History","Settings")
             composable("Home"){Home(vm,d,open,go)}
             composable("Schedule"){Schedules(vm,d,go){rule=it}}
             composable("Settings"){SettingsPage(vm,d,mode,go)}
+            composable("Digest"){DigestPage(vm,d)}
             composable("History"){History(vm,d,go)}
             composable("Profiles"){Profiles(vm,d,open)}
             composable("People"){People(vm,d)}

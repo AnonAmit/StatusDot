@@ -25,14 +25,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     var limit by remember{mutableIntStateOf(30)}
     val shown=rows.filter{(filter=="All" || it.status(d.now)==filter) &&
         listOf(it.mask,it.profile,it.reason,it.sim,it.action,it.language).any{v->v.contains(query,true)}}
-    if(clear) Confirm("Clear local history?","This cancels pending replies. Quotas, system SMS history and carrier records are unchanged.","Clear",{clear=false}){
+    if(clear) Confirm("Clear local history?","This clears AI transcripts and cancels pending replies. Quotas, system SMS history and carrier records are unchanged.","Clear",{clear=false}){
         vm.task {synchronized(vm.app){
-            vm.app.db.runInTransaction {vm.app.dao.pending().forEach{vm.app.dao.remove(it.id)}; vm.app.dao.clear()}
+            vm.app.db.runInTransaction {vm.app.dao.pending().forEach{vm.app.dao.remove(it.id)}; vm.app.dao.clear()
+                val threads=vm.app.db.conversations()
+                threads.pruneTurns(Long.MAX_VALUE)
+                threads.pruneThreads(Long.MAX_VALUE)
+                threads.redact()
+            }
         }}
     }
     Page {
         Heading("History")
         Wrap {
+            Link("Wake-up digest"){go("Digest")}
             Link("No-send simulator"){go("Simulator")}
             Link("WhatsApp simulator"){go("ChatTest")}
             Link("Diagnostics"){go("Access")}
@@ -52,7 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
                 Text(if(row.status(d.now)=="SKIPPED" && row.result=="WAITING") "Verification expired" else row.reason)
                 val t=row.at.local(d.z)
                 Hint("${t.dateLabel()} · ${t.clock(d.use24)}")
-                if(row.id.startsWith("chat:") && row.parts==0) Hint("${row.language} · ${row.sim}")
+                if((row.action.contains("AI") || row.id.startsWith("chat:")) && row.parts==0) Hint("${row.language} · ${row.sim}")
                 else Hint("${row.language} · ${row.sim} · ${row.parts} SMS part(s)")
                 if(row.sent.isNotEmpty()) Hint("Sent ${row.sent.count{it=='1'}} · Confirmed delivered ${row.delivery.count{it=='1'}}")
                 if(row.body!=null && !d.c.privateMode) Expand("View text"){

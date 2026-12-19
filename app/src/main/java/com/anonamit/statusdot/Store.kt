@@ -103,6 +103,7 @@ class StatusApp:Application() {
     val carrier by lazy { Carrier(this) }
     val assistant by lazy { LiveAssistant(this) }
     val delivery by lazy{Dispatch(this,carrier)}
+    val digestReady=MutableStateFlow<String?>(null)
     val chatConnected = MutableStateFlow(false)
     val device by lazy{Surfaces(this)}
     private val json=Json { ignoreUnknownKeys=true; encodeDefaults=true }
@@ -144,6 +145,7 @@ class StatusApp:Application() {
             val s=resolve(c,now)
             dao.clear(now-c.retention*24*HOUR)
             dao.prune(now-3*24*HOUR,c.manual?.takeIf{it.active(now)}?.id?:s.id)
+            finishDigests(c,s,now)
             delivery.expire(now)
             device.update(c,s,now)
         }.onFailure { fault.value="Could not refresh local status. Check permissions and unlock the device." }
