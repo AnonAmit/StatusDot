@@ -38,7 +38,7 @@ jobs:
           reports = list(Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
           suites = [ElementTree.parse(p).getroot() for p in reports]
           total = sum(int(s.get("tests")) for s in suites)
-          assert total >= 27
+          assert total >= 31
           assert not any(int(s.get(k, 0)) for s in suites for k in ("failures", "skipped", "errors"))
           print(f"JVM tests passed: {total}")
           print(Path("app/build/reports/lint-results-debug.txt").read_text().strip().splitlines()[-1])
@@ -47,10 +47,21 @@ jobs:
           grep -F "package: name='com.anonamit.statusdot.preview11' versionCode='2' versionName='1.1'" "$RUNNER_TEMP/statusdot-package.txt"
           mkdir dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/StatusDot-1.1-debug.apk
+          git archive --prefix=StatusDot/ --format=zip --output=dist/StatusDot-1.1-source.zip HEAD
           cd dist
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs StatusDot-1.1-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 StatusDot-1.1-debug.apk
-          git archive --prefix=StatusDot/ --format=zip --output=StatusDot-1.1-source.zip HEAD
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('StatusDot-1.1-source.zip') as archive:
+              assert not archive.testzip()
+              files = archive.namelist()
+              assert 'StatusDot/gradle/wrapper/gradle-wrapper.jar' in files
+              assert 'StatusDot/WHATSAPP.md' in files
+              assert 'StatusDot/app/src/main/java/com/anonamit/statusdot/ChatListener.kt' in files
+              assert not any(name.endswith(('.jks', '.keystore', '.db', 'local.properties')) for name in files)
+              print('Source files checked:', len([f for f in files if not f.endswith('/')]))
+          PY
           sha256sum StatusDot-1.1-* > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
           cat SHA256SUMS.txt

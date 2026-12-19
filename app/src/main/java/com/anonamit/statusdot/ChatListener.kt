@@ -184,7 +184,7 @@ class ChatListener : NotificationListenerService() {
         val id = "chat:" + app.vault.hash("${sbn.packageName}/$stamp/${event.type}/${event.at}")
         if (app.dao.attempt(id) != null) return
         val selected = key != null && config.people.any { it.key == key && (it.selected || it.trusted) }
-        val saved = selected && number != null && phone.saved(number)
+        val saved = selected && phone.saved(number)
         val mayUseSms = config.chat.fallback && event.path == ReplyPath.MISSING &&
             event.rejected == null && saved && profile.timing == Timing.FIRST
         val sim = if (mayUseSms) phone.sim(profile.sim ?: config.sim) else null
