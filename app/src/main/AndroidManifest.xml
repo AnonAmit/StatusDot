@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <queries>
         <package android:name="com.whatsapp"/>
         <package android:name="com.whatsapp.w4b"/>
@@ -15,7 +16,7 @@
     </queries>
     <application android:name=".StatusApp" android:allowBackup="false" android:fullBackupContent="false"
         android:dataExtractionRules="@xml/exclusions" android:icon="@mipmap/ic_launcher"
-        android:theme="@style/AppTheme" android:label="StatusDot" android:supportsRtl="true">
+        android:theme="@style/AppTheme" android:label="StatusDot AI Beta" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -23,7 +24,7 @@
             </intent-filter>
         </activity>
         <service android:name=".ChatListener" android:exported="false"
-            android:label="StatusDot · WhatsApp replies"
+            android:label="StatusDot AI Beta · WhatsApp replies"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService"/>
@@ -36,6 +37,9 @@
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
         </service>
+        <receiver android:name=".AiSmsReceiver" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED"/></intent-filter>
+        </receiver>
         <receiver android:name=".Receipt" android:exported="false"/>
         <receiver android:name=".SendReceiver" android:exported="false"/>
         <receiver android:name=".QuickReceiver" android:exported="false"/>
@@ -51,11 +55,11 @@
                 <action android:name="android.intent.action.USER_UNLOCKED"/>
             </intent-filter>
         </receiver>
-        <receiver android:name=".SmallWidget" android:label="StatusDot · Compact" android:exported="false">
+        <receiver android:name=".SmallWidget" android:label="StatusDot AI Beta · Compact" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/small"/>
         </receiver>
-        <receiver android:name=".LargeWidget" android:label="StatusDot · Countdown" android:exported="false">
+        <receiver android:name=".LargeWidget" android:label="StatusDot AI Beta · Countdown" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/large"/>
         </receiver>

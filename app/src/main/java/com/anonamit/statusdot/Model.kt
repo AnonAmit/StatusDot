@@ -76,7 +76,7 @@ fun defaults() = listOf(
     val privateMode:Boolean=true, val sim:Int=SYSTEM_SIM, val preferred:Int=450,
     val gameEnabled:Boolean=false, val games:Set<String> = emptySet(), val notify:Boolean=false,
     val suppressGame:Long?=null, val verified:Boolean=false,
-    val chat:ChatSettings=ChatSettings(), val simRules:Boolean=true, val noticeReviewed:Boolean=false
+    val ai:AiSettings=AiSettings(), val chat:ChatSettings=ChatSettings(), val simRules:Boolean=true, val noticeReviewed:Boolean=false
 ) {
     fun profile(id:String) = profiles.firstOrNull { it.id==id && it.enabled } ?: Profile(FREE,timing=Timing.OFF)
     fun replace(p:Profile) = copy(profiles=if (profiles.none{it.id==p.id}) profiles+p else profiles.map{if(it.id==p.id) p else it})

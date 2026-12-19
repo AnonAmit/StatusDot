@@ -39,7 +39,7 @@ fun autoNotice(language: Language) = when (language) {
 
 fun automatedInput(value: CharSequence?): Boolean {
     val start = value?.take(150)?.toString()?.trimStart() ?: return false
-    return Language.entries.any { start.startsWith(autoNotice(it), true) } ||
+    return start.startsWith("StatusDot AI",true) || start.contains("StatusDot",true) && start.contains("AI",true) || Language.entries.any { start.startsWith(autoNotice(it), true) } ||
         listOf("auto-reply", "automatic reply", "automated reply", "this is an automated",
             "this is an automatic", "[auto-reply]", "out of office").any { start.startsWith(it, true) }
 }

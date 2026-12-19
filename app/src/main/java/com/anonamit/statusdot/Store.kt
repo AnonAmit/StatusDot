@@ -55,8 +55,8 @@ data class Record(@PrimaryKey val id:String,val at:Long,val mask:String,val prof
     @Query("DELETE FROM Pending WHERE id=:id") fun remove(id:String)
 }
 
-@Database(entities=[SettingsRow::class,Attempt::class,Pending::class,Record::class],version=1)
-abstract class Store:RoomDatabase() { abstract fun queries():Queries }
+@Database(entities=[SettingsRow::class,Attempt::class,Pending::class,Record::class,AiThread::class,AiTurn::class],version=2)
+abstract class Store:RoomDatabase() { abstract fun queries():Queries; abstract fun conversations():AiDao }
 
 class Vault {
     private val store by lazy { KeyStore.getInstance("AndroidKeyStore").apply{load(null)} }
@@ -101,6 +101,7 @@ class StatusApp:Application() {
     val fault=MutableStateFlow<String?>(null)
     val phone by lazy{Phone(this)}
     val carrier by lazy { Carrier(this) }
+    val assistant by lazy { LiveAssistant(this) }
     val delivery by lazy{Dispatch(this,carrier)}
     val chatConnected = MutableStateFlow(false)
     val device by lazy{Surfaces(this)}

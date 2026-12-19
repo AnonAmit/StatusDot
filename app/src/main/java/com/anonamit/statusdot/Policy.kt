@@ -27,13 +27,13 @@ fun balance(c:Config, charges:List<Charge>, key:String, now:Long, zone:ZoneId):B
     return Balance(c.hourly-charges.filter{it.at>now-HOUR}.sumOf{it.parts},c.daily-today.sumOf{it.parts},
         c.perCaller-today.count{it.key==key},date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
 }
-fun quota(c:Config,p:Profile,s:Session,charges:List<Charge>,key:String,now:Long,z:ZoneId,parts:Int):String? {
+fun quota(c:Config,p:Profile,s:Session,charges:List<Charge>,key:String,now:Long,z:ZoneId,parts:Int,conversation:Boolean=false):String? {
     val b=balance(c,charges,key,now,z)
     val mine=charges.filter{it.key==key}
     return when {
         parts<=0 -> "No SMS parts"
         p.once && mine.any{ it.session==s.id } -> "Already replied this session"
-        mine.any{ it.at>now-(p.cooldown?:c.cooldown)*60000L } -> "Caller cooldown"
+        !conversation && mine.any{ it.at>now-(p.cooldown?:c.cooldown)*60000L } -> "Caller cooldown"
         b.person<=0 -> "Caller daily limit"
         parts>b.hour -> "Hourly part limit"
         parts>b.day -> "Daily part limit"
@@ -96,7 +96,8 @@ fun decide(c:Config,s:Session,e:CallInput,now:Long,z:ZoneId,use24:Boolean,
                 return skip("No matching outcome · ${e.verified.name.lowercase()}")
         }
     }
-    val body=automatic(render(p,lang,kind,s.end,now,z,use24),lang) ?: return skip("Invalid template")
+    val body=if(c.ai.enabled) AiText.opening(c,s,kind,lang,z,use24,person?.label.orEmpty())
+        else automatic(render(p,lang,kind,s.end,now,z,use24),lang) ?: return skip("Invalid template")
     val parts=divide(body)
     quota(c,p,s,charges,e.key,now,z,parts)?.let{return skip(it).copy(parts=parts)}
     return Decision(action,kind,lang,p.sim?:c.sim,"Eligible",body,parts)

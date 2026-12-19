@@ -78,7 +78,16 @@ class Screening:CallScreeningService() {
                         c.resolve(instant,app.time.zone(),if(session.origin==Origin.GAME) session.start else null)==session &&
                         phone.role && phone.contacts && answer(decision.action)
                 }
-                if(allowed) app.delivery.accept(event,decision,p,sim)
+                if(allowed) {
+                    app.delivery.accept(event,decision,p,sim)
+                    if(c.ai.enabled && count>1 && decision.body==null && !decision.wait &&
+                        decision.reason in listOf("Repeat caller bypass","Caller cooldown","Already replied this session") &&
+                        app.db.conversations().thread(session.id,key)!=null) {
+                        app.assistant.identity(c,n,id,arrival,Pathway.CALL)?.let {
+                            app.assistant.run(c,session,it.copy(call=true,repeated=true,blocked=decision.reason))
+                        }
+                    }
+                }
             } catch(_:Exception) {
                 app.delivery.note("Screening or storage unavailable")
             } finally {
@@ -158,6 +167,19 @@ class Dispatch(private val app:StatusApp,private val transport:Transport) {
                 return skip(id,"Access, eligibility or contact changed")
             val sim=phone.sim(p.sim?:c.sim)
             if(sim.id!=e.simId || sim.problem!=null) return skip(id,sim.problem?:"SMS default changed")
+            if(c.ai.enabled) {
+                val policy=decide(c,e.session,CallInput(e.key,e.saved,e.attempts,verified=result,
+                    access=Access(log=phone.log)),time.now,time.zone(),phone.use24)
+                if(policy.body==null || policy.wait) return skip(id,policy.reason)
+                val event=app.assistant.identity(c,e.number,id,e.arrival,Pathway.CALL)?.copy(
+                    call=true,repeated=e.attempts>=2) ?: return skip(id,"Contact unavailable")
+                if(!fresh(time.now,e.arrival,ended,app.resolve(c),e.session,c.revision,e.version))return skip(id,"Expired")
+                dao.remove(id)
+                app.assistant.run(c,e.session,event,extra={phone.role && (!verified || phone.log) &&
+                    phone.sim(p.sim?:c.sim).id==e.simId &&
+                    fresh(time.now,e.arrival,ended,app.resolve(c),e.session,c.revision,e.version)})
+                return
+            }
             val manager=phone.manager(sim.id)
             val active=app.resolve(c,time.now)
             synchronized(app) {

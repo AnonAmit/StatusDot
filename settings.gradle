@@ -8,5 +8,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'StatusDot'
+rootProject.name = 'StatusDot AI Beta'
 include ':app'
