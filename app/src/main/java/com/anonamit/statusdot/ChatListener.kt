@@ -38,10 +38,11 @@ internal data class Inline(val intent: PendingIntent, val input: RemoteInput, va
 
 internal data class Signal(
     val type: ChatEvent, val at: Long, val peer: String? = null,
-    val rejected: String? = null, val path: ReplyPath = ReplyPath.MISSING, val reply: Inline? = null
+    val rejected: String? = null, val path: ReplyPath = ReplyPath.MISSING, val reply: Inline? = null,
+    val text:String="", val voice:Boolean=false
 ) {
     fun matches(other: Signal): Boolean =
-        type == other.type && peer == other.peer && at == other.at && path == other.path &&
+        text==other.text && voice==other.voice && type == other.type && peer == other.peer && at == other.at && path == other.path &&
         rejected == null && other.rejected == null && reply?.intent == other.reply?.intent &&
         reply?.input?.resultKey == other.reply?.input?.resultKey &&
         reply?.needsUnlock == other.reply?.needsUnlock
@@ -75,7 +76,10 @@ internal fun Context.extractChat(n: Notification, source: String, posted: Long):
             if (peer == null || inconsistent) {
                 return Signal(type, message.timestamp, rejected = "Missing or conflicting sender number")
             }
-            Signal(type, message.timestamp, peer)
+            val text=message.text?.toString()?.take(4096).orEmpty()
+            val voice=isVoiceNote(text,message.dataMimeType)
+            if(!voice && text.isBlank())return null
+            Signal(type, message.timestamp, peer,text=if(voice) "" else text,voice=voice)
         }
         Notification.CATEGORY_CALL, Notification.CATEGORY_MISSED_CALL -> {
             val missed = n.category == Notification.CATEGORY_MISSED_CALL
@@ -177,6 +181,39 @@ class ChatListener : NotificationListenerService() {
         val profile = config.profile(session.profile)
         val event = extractChat(sbn) ?: return
         if (event.at < connectedAt || now - event.at !in 0 until CHAT_TTL) return
+        if(config.ai.enabled) {
+            if(event.at<config.chat.since || event.at<config.ai.since)return
+            if(event.rejected!=null && !event.rejected.contains("sender number") &&
+                !event.rejected.contains("caller match") && !event.rejected.contains("message details")) return
+            val number=event.peer?.let{phone.safe(it)}
+            val via=if(sbn.packageName==BUSINESS_APP) Pathway.BUSINESS else Pathway.WA
+            val caller=event.type!=ChatEvent.MESSAGE
+            val identity=number ?: sbn.key
+            val id="chat:ai:"+app.vault.hash("${sbn.packageName}/$identity/${event.type}/${event.at}/${event.text}/${event.voice}")
+            if(number==null) {
+                val unavailable=Inbound(id,app.vault.hash(sbn.key),"","Unidentified WhatsApp contact",
+                    Kind.UNKNOWN,event.at,via,message="[Sender unavailable]",call=caller,sms=false,
+                    blocked="No verified sender · no reply")
+                app.assistant.run(config,session,unavailable)
+                return
+            }
+            val source=app.assistant.identity(config,number,id,event.at,via,event.text) ?: return
+            if(source.kind !in listOf(Kind.TRUSTED,Kind.SELECTED) &&
+                !(source.kind==Kind.UNKNOWN && profile.generic && profile.audience==Audience.ALL))return
+            val fallback=event.path==ReplyPath.MISSING && config.chat.fallback &&
+                profile.timing==Timing.FIRST && source.kind!=Kind.UNKNOWN
+            val blocked=when {
+                event.path==ReplyPath.UNSAFE -> "Protected or ambiguous reply"
+                event.path==ReplyPath.MISSING && !fallback -> "No reply action · SMS fallback unavailable"
+                else -> null
+            }
+            val incoming=source.copy(voice=event.voice,call=caller,sms=fallback,blocked=blocked)
+            app.assistant.run(config,session,incoming,extra={current(sbn,event)!=null},
+                direct=if(event.path!=ReplyPath.DIRECT)null else { text ->
+                    checkNotNull(current(sbn,event)?.reply).submit(this,text)
+                })
+            return
+        }
         val channel = if (sbn.packageName == BUSINESS_APP) "WhatsApp Business" else "WhatsApp"
         val number = event.peer?.let { phone.safe(it) }
         val key = number?.let { app.vault.hash(it) }

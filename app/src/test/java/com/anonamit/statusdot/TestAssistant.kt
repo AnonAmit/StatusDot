@@ -99,6 +99,18 @@ class TestAssistant {
         assertEquals("Contact limit",receive(send("New").copy(peer="other")).reason)
         assertEquals(1,submitted.size)
     }
+    @Test fun voiceAndMissedChatCall() {
+        val call=base.copy(via=Pathway.WA,call=true,message="",sms=false)
+        assertTrue(receive(call).answer!!.contains("StatusDot"))
+        val voice=send("").copy(via=Pathway.BUSINESS,sms=false,voice=true)
+        assertTrue(receive(voice).answer!!.contains("type"))
+        assertTrue(db.queries().charges().isEmpty())
+        val unavailable=send("Hi").copy(via=Pathway.WA,sms=false,blocked="No reply action")
+        assertNull(receive(unavailable).answer)
+        assertEquals(3,db.conversations().turns("test","hash").size)
+        assertEquals(2,submitted.size)
+    }
+
     @Test fun twoChannelsInParallel() {
         val pool=Executors.newFixedThreadPool(2)
         try {

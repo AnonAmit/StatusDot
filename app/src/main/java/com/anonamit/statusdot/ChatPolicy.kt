@@ -37,6 +37,11 @@ fun autoNotice(language: Language) = when (language) {
     else -> "This is an automated reply from StatusDot."
 }
 
+fun isVoiceNote(text:String,mime:String?):Boolean =
+    mime?.startsWith("audio/",true)==true ||
+        Regex("""^(?:🎤|🎙️?|🔊)?\s*(?:voice (?:note|message)|वॉइस (?:नोट|मैसेज)|वॉयस मैसेज)(?:\s*[·(]?\d{1,2}:\d{2}\)?)?$""",RegexOption.IGNORE_CASE)
+            .matches(text.trim())
+
 fun automatedInput(value: CharSequence?): Boolean {
     val start = value?.take(150)?.toString()?.trimStart() ?: return false
     return start.startsWith("StatusDot AI",true) || start.contains("StatusDot",true) && start.contains("AI",true) || Language.entries.any { start.startsWith(autoNotice(it), true) } ||

@@ -63,6 +63,18 @@ class TestNotification {
         assertNull(result.reply)
     }
 
+    @Test fun aiExtractsTextAndDetectsVoiceWithoutDownloadingAudio() {
+        val text=context.extractChat(sample(body="My train is late"),PERSONAL_APP,now)!!
+        assertEquals("My train is late",text.text)
+        assertFalse(text.voice)
+        val audio=context.extractChat(sample(body="🎤 Voice message (0:15)"),PERSONAL_APP,now)!!
+        assertTrue(audio.voice)
+        assertEquals("",audio.text)
+        assertFalse(text.matches(audio))
+        assertTrue(isVoiceNote("","audio/ogg"))
+        assertFalse(isVoiceNote("I got your voice message",null))
+    }
+
     @Test fun privateOrAmbiguousEventsAreRejected() {
         for (n in listOf(sample(group = true), sample(uri = null, body = "+919876543210"),
             sample(body = autoNotice(Language.EN)))) {
