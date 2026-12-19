@@ -77,7 +77,8 @@ fun ChatPage(vm: StatusVM, d: Display, go: (String) -> Unit) {
             Text("$selected selected or trusted")
             Hint("Only saved Indian mobiles you mark Selected or Trusted are eligible. VIP and Never text always win. No name matching or numbers from message text.")
             Link("Choose people") { go("People") }
-            Hint("One reply per person per session across both WhatsApp apps, with at least 15 minutes between replies. The profile cooldown also applies.")
+            if(c.ai.enabled) Hint("AI Replies applies its own reply count and gap. Profiles that explicitly allow unknown replies also permit verified unsaved numbers. Carrier fallback stays limited to selected saved contacts.")
+            else Hint("One reply per person per session across both WhatsApp apps, with at least 15 minutes between replies. The profile cooldown also applies.")
         }
         Panel {
             Label("Active profiles")

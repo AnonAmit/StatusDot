@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     Page {
         Heading("History")
         Wrap {
+            Link("AI simulator"){go("AiTest")}
             Link("Wake-up digest"){go("Digest")}
             Link("No-send simulator"){go("Simulator")}
             Link("WhatsApp simulator"){go("ChatTest")}
@@ -74,7 +75,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     }
 }
 
-@Composable fun Simulation(vm:StatusVM,d:Display) {
+@Composable fun Simulation(vm:StatusVM,d:Display,go:(String)->Unit) {
     var id by remember{mutableStateOf(SLEEP)}
     var kind by remember{mutableStateOf(Kind.TRUSTED)}
     var access by remember{mutableStateOf(Access())}
@@ -93,6 +94,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     val c=d.c.replace(p).copy(enabled=true,paused=pause,verified=true)
     Page {
         Heading("No-send simulator")
+        Link("AI conversation scenarios"){go("AiTest")}
         Hint("Isolated calls with automation assumed on. No number, carrier or real history. Change the clock, then reset to start a new session.")
         Panel {
             Label("Profile")

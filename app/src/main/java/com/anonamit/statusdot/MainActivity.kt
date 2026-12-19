@@ -146,7 +146,7 @@ private val routes=listOf("Home","Schedule","History","Settings")
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal=20.dp,vertical=4.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
                 if(route !in routes) Link("‹  Back"){nav.popBackStack()}
-                else Text("StatusDot",fontSize=19.sp,letterSpacing=(-.6).sp,fontWeight=FontWeight.Medium)
+                else Text("StatusDot AI Beta",fontSize=19.sp,letterSpacing=(-.6).sp,fontWeight=FontWeight.Medium)
                 Link(if(c.paused)"Resume all" else "Pause all") {vm.save{it.copy(paused=!it.paused)}}
             }
         },
@@ -163,13 +163,15 @@ private val routes=listOf("Home","Schedule","History","Settings")
             composable("Home"){Home(vm,d,open,go)}
             composable("Schedule"){Schedules(vm,d,go){rule=it}}
             composable("Settings"){SettingsPage(vm,d,mode,go)}
+            composable("AI"){AiPage(vm,d,go)}
+            composable("AiTest"){AiSimulator(d)}
             composable("Digest"){DigestPage(vm,d)}
             composable("History"){History(vm,d,go)}
             composable("Profiles"){Profiles(vm,d,open)}
             composable("People"){People(vm,d)}
             composable("Games"){Games(vm,d)}
             composable("Access"){Setup(vm,d){nav.popBackStack()}}
-            composable("Simulator"){Simulation(vm,d)}
+            composable("Simulator"){Simulation(vm,d,go)}
             composable("Chat"){ChatPage(vm,d,go)}
             composable("ChatTest"){ChatTestPage(d)}
         }
@@ -197,7 +199,7 @@ private val routes=listOf("Home","Schedule","History","Settings")
     }
     Page {
         Spacer(Modifier.height(12.dp))
-        Text("StatusDot",style=MaterialTheme.typography.titleLarge)
+        Text("StatusDot AI Beta",style=MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(16.dp))
         Glyph(SLEEP,80.dp)
         Text("Rest on your\nown time.",fontSize=42.sp,lineHeight=46.sp,letterSpacing=(-1.4).sp)
@@ -208,7 +210,7 @@ private val routes=listOf("Home","Schedule","History","Settings")
             Text(demo.body.orEmpty(),lineHeight=23.sp)
             Hint("${demo.parts} SMS part(s) · Nothing sent")
         }
-        Hint("SIM screening supports eligible Indian mobile numbers. Automatic texts can cost money, including additional parts for the automated notice. WhatsApp replies are optional and start off.")
+        Hint("SIM screening supports eligible Indian mobile numbers. Automatic texts can cost money, including additional parts for the automated notice. AI and WhatsApp replies start off. Choosing this screening app can replace your caller ID or spam filter.")
         Primary("Review setup",red=true){setup=true}
         Link("Explore with automation off"){vm.save{it.copy(onboarded=true)}}
     }

@@ -106,7 +106,9 @@ fun minuteString(value:Int,h24:Boolean):String {
     var contact by remember{mutableStateOf<Person?>(null)}
     val language=contact?.language?:p.language
     val manual=render(p,language,kind,end,d.now,d.z,d.use24)
-    val body=if(p.timing==Timing.OFF) manual else automatic(manual,language)
+    val body=if(p.timing==Timing.OFF) manual else if(d.c.ai.enabled)
+        AiText.opening(d.c.replace(p),Session(p.id,d.now,end,d.z.id),kind,language,d.z,d.use24,contact?.label.orEmpty())
+        else automatic(manual,language)
     val eligible=allowed(p.audience,kind) && kind!=Kind.VIP && (kind!=Kind.UNKNOWN || p.generic)
     val count=remember(body) { body?.let{runCatching{SmsMessage.calculateLength(it,false)[0]}.getOrDefault(estimateParts(it))}?:0 }
     val ctx=LocalContext.current

@@ -124,6 +124,23 @@ class TestAssistant {
         assertTrue(dao.turns(session.id,"hash").isEmpty())
     }
 
+    @Test fun scriptedScenariosUseOnlyFakeTransport() {
+        val executor=Executors.newSingleThreadExecutor()
+        try {
+            val runs=Scenario.entries.map { scenario ->
+                executor.submit<SimRun>{simulateAssistant(RuntimeEnvironment.getApplication(),cfg.ai,scenario)}.get()
+            }
+            assertTrue(runs.all{it.passed})
+            assertEquals(listOf(3,1,1,1,1),runs.map{it.count})
+            assertTrue(runs[0].lines[2].result.answer!!.contains("signing off"))
+            assertTrue(runs[1].lines.first().result.answer!!.contains("can't share"))
+            assertTrue(runs[2].lines.first().result.answer!!.contains("third call"))
+            assertTrue(runs[3].lines.first().result.answer!!.contains("type"))
+            assertNull(runs[4].lines.last().result.answer)
+            assertTrue(submitted.isEmpty())
+        } finally { executor.shutdownNow() }
+    }
+
     @Test fun twoChannelsInParallel() {
         val pool=Executors.newFixedThreadPool(2)
         try {

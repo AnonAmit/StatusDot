@@ -68,7 +68,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
             }
             if(c.verified) Need("Call log",a.log,"No immediate fallback if access is blocked."){ask(READ_CALL_LOG,READ_PHONE_STATE)}
             else Hint("Call log · Off")
-            Need("Notifications",caps.notifications,"Optional active-status controls. Hidden on the lock screen."){
+            Need("Receive SMS",ctx.granted(RECEIVE_SMS),"Only for AI replies to new messages. Android may restrict this access.",caps.hardware){ask(RECEIVE_SMS)}
+            Need("Notifications",caps.notifications,"Wake-up digests and optional active-status controls. Hidden on the lock screen."){
                 if(Build.VERSION.SDK_INT>=33) ask(POST_NOTIFICATIONS)
                 else ctx.launchVisible(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,ctx.packageName))
             }
@@ -96,7 +97,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
                 vm.save{it.copy(onboarded=true,enabled=true,simRules=true,noticeReviewed=true)}
                 done()
             }
-            if(c.chat.enabled && (!c.enabled || c.simRules)) {
+            if(c.ai.enabled && c.ai.sms && (!c.enabled || c.simRules)) {
+                Link("Enable messages without SIM screening",a.contacts && a.sms && ctx.granted(RECEIVE_SMS)) {
+                    vm.save{it.copy(onboarded=true,enabled=true,simRules=false,noticeReviewed=true)}
+                    done()
+                }
+                Hint("Enables eligible SMS and any configured WhatsApp replies. SIM calls ring normally.")
+            }
+            if(c.chat.enabled && (!c.enabled || c.simRules) && !(c.ai.enabled && c.ai.sms)) {
                 Link("Enable WhatsApp only",connected && a.contacts) {
                     vm.save { it.copy(onboarded=true,enabled=true,simRules=false,noticeReviewed=true) }
                     done()
@@ -123,6 +131,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
             }
             Toggle("Pause all",c.paused,"Overrides manual, scheduled and Gaming rules."){v->vm.save{it.copy(paused=v)}}
             Link("Access & diagnostics"){go("Access")}
+            Link("AI Replies"){go("AI")}
+            Hint(if(c.ai.enabled)"${c.ai.tier.label} · ${c.ai.maxReplies} replies per contact" else "AI off · Fixed replies only")
             Link("WhatsApp replies"){go("Chat")}
             Hint(if(!c.chat.enabled) "WhatsApp off · tap to set up" else if(c.chat.fallback) "Selected people · SMS fallback allowed" else "Selected people · WhatsApp only")
             Link("No-send simulator"){go("Simulator")}
