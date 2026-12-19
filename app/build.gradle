@@ -16,6 +16,12 @@ android {
         versionName '1.1'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
+    buildTypes {
+        debug {
+            // A GitHub runner cannot sign in-place updates for an existing 1.0 installation.
+            applicationIdSuffix ".preview11"
+        }
+    }
     buildFeatures { compose true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

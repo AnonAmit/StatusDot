@@ -2,6 +2,12 @@
 
 StatusDot processes rules on your Android device. There is no server account, analytics SDK, advertising or Internet permission. If you enable automatic replies, your phone sends ordinary SMS through your carrier. The recipient, carrier and messaging app may retain a copy. Carrier charges can apply to every part of a message.
 
+## WhatsApp notification access in 1.1
+
+Android notification access can expose sensitive notifications from other apps. The listener filters for WhatsApp and WhatsApp Business before inspecting message details. Only enabled profiles and triggers are eligible. It checks recent structured sender and conversation metadata, the reply action and the message prefix to avoid automated loops. Incoming message text, contact names from notifications and raw notification objects are never stored in history. A masked number, profile, reason and keyed reservation may remain locally. The app skips groups, ambiguous identities and unselected numbers.
+
+If you enable direct replies, WhatsApp handles transmission and may retain the reply. Paid SMS fallback is off by default. It can reveal your SIM number to the verified recipient and uses the same SMS allowance as regular call replies. Turning off fallback does not retract previous messages. You can revoke notification access through Android Settings at any time.
+
 ## What each permission does
 
 | Access | Purpose |
@@ -13,6 +19,7 @@ StatusDot processes rules on your Android device. There is no server account, an
 | Call log | In optional verified modes, look for a recent matching incoming record. An idle phone alone cannot confirm a missed or declined call. |
 | Usage Access | Optional Gaming rules check recent foreground activity for selected games. The app does not read game contents. |
 | Notifications | Show an optional active status with extend and end controls. |
+| Notification access | Optional WhatsApp status replies. Separate from permission to display notifications. |
 | Boot completed and alarms | Refresh after reboot. Only the explicit Clock action asks the system Clock app to set a ringing alarm. |
 
 ## Data on your phone

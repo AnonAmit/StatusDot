@@ -72,11 +72,16 @@ class JourneyTest {
         ui.onNodeWithText("History").performClick()
         waitFor("No-send simulator")
         capture("History")
+        press("WhatsApp simulator")
+        waitFor("Real replies · 0")
+        ui.onNodeWithText("This is an automated reply from StatusDot.", substring = true).assertExists()
+        ui.onNodeWithText("‹  Back").performClick()
         press("No-send simulator")
         press("Simulate call")
         ui.onNodeWithText("Real SMS · 0",substring=true).assertExists()
         Assert.assertFalse(app.read().enabled)
         Assert.assertTrue(app.dao.charges().isEmpty())
+        Assert.assertTrue(app.dao.chatReservations().isEmpty())
     }
     @Test fun durableReservationAndDuplicateCallbacks() {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
@@ -98,7 +103,19 @@ class JourneyTest {
             db.close()
             val after=open()
             try {
+                val dao = after.queries()
+                val chat = Attempt("chat:one", "key", 1000, chargedAt = 1000, session = "s")
+                val count = dao.count("key", 0, 2000)
+                val concurrent = dao.concurrent(0, 2000)
+                Assert.assertTrue(dao.claim(chat) != -1L)
+                Assert.assertEquals(-1L, dao.claim(chat))
+                Assert.assertEquals(count, dao.count("key", 0, 2000))
+                Assert.assertEquals(concurrent, dao.concurrent(0, 2000))
+                Assert.assertEquals(1, dao.chatReservations().size)
                 Assert.assertEquals(1,after.queries().charges().size)
+                dao.claim(chat.copy(id = "chat:two", parts = 2))
+                Assert.assertEquals(2, dao.charges().size)
+                Assert.assertEquals(2, dao.chatReservations().size)
                 Assert.assertEquals(-1L,after.queries().claim(Attempt("a0","key",1000)))
             } finally {after.close()}
         } finally {db.close();context.deleteDatabase(name)}

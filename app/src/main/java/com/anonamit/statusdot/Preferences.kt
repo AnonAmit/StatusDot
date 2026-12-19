@@ -80,6 +80,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
         Panel {
             Label("Activation summary")
             Hint("Automatic SMS and WhatsApp replies now identify themselves. Longer SMS may use extra paid parts. Review each preview before enabling.")
+            if(ctx.packageName.endsWith(".preview11")) Hint("This preview has separate settings. Pause any other StatusDot installation before enabling live automation.")
             Text(autoNotice(Language.EN))
             Hint(if(!c.chat.enabled) "WhatsApp · Off" else
                 "WhatsApp · Selected saved contacts · " + (if(connected) "Listener connected" else "Check notification access") +

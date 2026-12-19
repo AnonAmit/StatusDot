@@ -27,7 +27,7 @@ fun Context.chatAccess(): Boolean = runCatching {
     )
 }.getOrDefault(false)
 
-private data class Inline(val intent: PendingIntent, val input: RemoteInput, val needsUnlock: Boolean) {
+internal data class Inline(val intent: PendingIntent, val input: RemoteInput, val needsUnlock: Boolean) {
     fun submit(context: Context, text: String) {
         val fill = Intent()
         val results = Bundle().apply { putCharSequence(input.resultKey, text) }
@@ -36,7 +36,7 @@ private data class Inline(val intent: PendingIntent, val input: RemoteInput, val
     }
 }
 
-private data class Signal(
+internal data class Signal(
     val type: ChatEvent, val at: Long, val peer: String? = null,
     val rejected: String? = null, val path: ReplyPath = ReplyPath.MISSING, val reply: Inline? = null
 ) {
@@ -47,19 +47,21 @@ private data class Signal(
         reply?.needsUnlock == other.reply?.needsUnlock
 }
 
+private fun Context.extractChat(sbn: StatusBarNotification) =
+    extractChat(sbn.notification, sbn.packageName, sbn.postTime)
+
 @Suppress("DEPRECATION")
-private fun Context.extractChat(sbn: StatusBarNotification): Signal? {
-    val n = sbn.notification
+internal fun Context.extractChat(n: Notification, source: String, posted: Long): Signal? {
     if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
     val shortcut = n.shortcutId
     val signal = when (n.category) {
         Notification.CATEGORY_MESSAGE -> {
             val type = ChatEvent.MESSAGE
             val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
-                ?: return Signal(type, sbn.postTime, rejected = "No direct message details")
+                ?: return Signal(type, posted, rejected = "No direct message details")
             if (style.isGroupConversation || style.conversationTitle != null ||
                 n.extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION)) {
-                return Signal(type, sbn.postTime, rejected = "Group conversation skipped")
+                return Signal(type, posted, rejected = "Group conversation skipped")
             }
             val message = style.messages.lastOrNull() ?: return null
             val sender = message.person ?: return null // outgoing reply or redacted sender
@@ -80,11 +82,11 @@ private fun Context.extractChat(sbn: StatusBarNotification): Signal? {
             val type = if (missed) ChatEvent.MISSED else ChatEvent.INCOMING
             // CallStyle records incoming as 1. Avoid inferring direction from a translated title.
             if (!missed && n.extras.getInt("android.callType", 0) != 1) {
-                return Signal(type, sbn.postTime, rejected = "Call direction unavailable")
+                return Signal(type, posted, rejected = "Call direction unavailable")
             }
             if (n.extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION) ||
                 n.extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE) != null) {
-                return Signal(type, sbn.postTime, rejected = "Group call skipped")
+                return Signal(type, posted, rejected = "Group call skipped")
             }
             val callers = n.extras.getParcelableArrayList<android.app.Person>(Notification.EXTRA_PEOPLE_LIST).orEmpty()
             val callPerson = n.extras.getParcelable<android.app.Person>("android.callPerson")
@@ -94,7 +96,7 @@ private fun Context.extractChat(sbn: StatusBarNotification): Signal? {
             val peer = chatPeer(null, null, shortcut)
             if (peer == null || callers.size > 1 || people.isEmpty() ||
                 people.any { it.isBot || chatPeer(it.uri, it.key, null) != peer }) {
-                return Signal(type, sbn.postTime, rejected = "No unique one-to-one caller match")
+                return Signal(type, posted, rejected = "No unique one-to-one caller match")
             }
             Signal(type, n.`when`, peer)
         }
@@ -110,8 +112,8 @@ private fun Context.extractChat(sbn: StatusBarNotification): Signal? {
         action.semanticAction != Notification.Action.SEMANTIC_ACTION_NONE) return unsafe
     val input = action.remoteInputs?.singleOrNull()?.takeIf { it.allowFreeFormInput } ?: return unsafe
     val target = action.actionIntent ?: return unsafe
-    if (target.creatorPackage != sbn.packageName ||
-        target.creatorUid != packageManager.getApplicationInfo(sbn.packageName, 0).uid) return unsafe
+    if (target.creatorPackage != source ||
+        target.creatorUid != packageManager.getApplicationInfo(source, 0).uid) return unsafe
     if (Build.VERSION.SDK_INT >= 31 && (target.isImmutable || target.isActivity)) return unsafe
     val auth = Build.VERSION.SDK_INT >= 31 && action.isAuthenticationRequired
     if (auth && service<KeyguardManager>().isDeviceLocked) return unsafe
