@@ -2,6 +2,12 @@
 
 [Project and installation guide](https://github.com/AnonAmit/StatusDot/tree/main) · [Release history](https://github.com/AnonAmit/StatusDot/releases) · [Privacy](https://github.com/AnonAmit/StatusDot/blob/main/PRIVACY.md)
 
+## 1.1 preview 1 · WhatsApp replies
+
+[Android APK](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.1-preview.1/StatusDot-1.1-debug.apk) · [APK and source bundle](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.1-preview.1/StatusDot-1.1-preview.zip) · [Android Studio source ZIP](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.1-preview.1/StatusDot-1.1-source.zip) · [SHA-256 checksums](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.1-preview.1/SHA256SUMS.txt)
+
+This debug-signed preview installs alongside 1.0 on Android 10 or newer. Try **History → WhatsApp simulator** with automation off. Pause any other installation before enabling live replies. Only selected saved +91 contacts are eligible. Optional SMS fallback can incur charges. See the [setup and testing guide](https://github.com/AnonAmit/StatusDot/blob/3a2e3d6fbcc31489bbc14f1efdcb2b090a8364bf/WHATSAPP.md) and [privacy details](https://github.com/AnonAmit/StatusDot/blob/3a2e3d6fbcc31489bbc14f1efdcb2b090a8364bf/PRIVACY.md).
+
 ## 1.0 preview 1
 
 [Android APK](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/StatusDot-1.0-preview.1.apk) · [Android Studio source ZIP](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/StatusDot-1.0-preview.1-source.zip) · [UI mockups and screenshots](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/StatusDot-1.0-preview.1-ui.zip) · [SHA-256 checksums](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/SHA256SUMS.txt)
