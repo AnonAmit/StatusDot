@@ -54,6 +54,15 @@ class TestNotification {
         shadowOf(requireNotNull(n.actions.single().actionIntent)).setCreatorUid(context.applicationInfo.uid + 1)
         assertEquals(ReplyPath.UNSAFE, context.extractChat(n, context.packageName, now)!!.path)
     }
+    @Test fun multipleReplyActionsMustNotEnableSmsFallback() {
+        val ambiguous = sample(action = true)
+        val action = ambiguous.actions.single()
+        ambiguous.actions = arrayOf(action, action)
+        val result = context.extractChat(ambiguous, context.packageName, now)!!
+        assertEquals(ReplyPath.UNSAFE, result.path)
+        assertNull(result.reply)
+    }
+
     @Test fun privateOrAmbiguousEventsAreRejected() {
         for (n in listOf(sample(group = true), sample(uri = null, body = "+919876543210"),
             sample(body = autoNotice(Language.EN)))) {
@@ -113,6 +122,13 @@ class TestNotification {
             dao.claim(Attempt("regular", "number-key", now))
             assertEquals(1, dao.count("number-key", now - 10, now))
             assertEquals(1, dao.concurrent(now - 1, now + 1))
+            // After three days, keep both routes for a status with no end time.
+            dao.prune(now + 1, "s")
+            assertEquals(2, dao.chatReservations().size)
+            assertNotNull(dao.attempt("chat:one"))
+            assertNull(dao.attempt("regular"))
+            dao.prune(now + 1, "next-status")
+            assertTrue(dao.chatReservations().isEmpty())
         } finally {
             database.close()
         }

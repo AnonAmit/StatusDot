@@ -43,7 +43,8 @@ data class Record(@PrimaryKey val id:String,val at:Long,val mask:String,val prof
     @Query("SELECT * FROM Attempt WHERE parts>0") fun charges():List<Attempt>
     @Query("SELECT * FROM Attempt WHERE parts>0") fun usage():Flow<List<Attempt>>
     @Update fun update(a:Attempt)
-    @Query("DELETE FROM Attempt WHERE arrival<:cut AND (session!=:active OR parts=0)") fun prune(cut:Long,active:String)
+    // Direct WhatsApp reservations have zero SMS parts. Keep them for long-running statuses.
+    @Query("DELETE FROM Attempt WHERE arrival<:cut AND (session!=:active OR chargedAt=0)") fun prune(cut:Long,active:String)
     @Upsert fun record(r:Record)
     @Query("SELECT * FROM Record WHERE id=:id") fun record(id:String):Record?
     @Query("SELECT * FROM Record ORDER BY at DESC") fun history():Flow<List<Record>>

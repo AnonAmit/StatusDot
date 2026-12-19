@@ -1,6 +1,6 @@
 # Privacy in StatusDot
 
-StatusDot processes rules on your Android device. There is no server account, analytics SDK, advertising or Internet permission. If you enable automatic replies, your phone sends ordinary SMS through your carrier. The recipient, carrier and messaging app may retain a copy. Carrier charges can apply to every part of a message.
+StatusDot processes rules on your Android device. There is no server account, analytics SDK, advertising or Internet permission. WhatsApp handles direct replies. If you enable carrier replies or SMS fallback, your phone can send SMS through your carrier. The recipient, carrier and messaging app may retain a copy. Carrier charges can apply to every part of a message.
 
 ## WhatsApp notification access in 1.1
 
