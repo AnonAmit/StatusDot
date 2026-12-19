@@ -23,6 +23,10 @@ android {
         }
     }
     buildFeatures { compose true }
+    // Software-only API 29 emulator runs x86. Only the optional model has native libraries.
+    if (project.hasProperty('withoutNativeModel')) {
+        packaging { jniLibs.excludes += ['**/libLiteRt*.so','**/liblitertlm_jni.so'] }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -43,6 +47,7 @@ ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
     def bom = platform('androidx.compose:compose-bom:2025.06.01')
     implementation bom
+    implementation project(':engine')
     implementation 'androidx.core:core:1.15.0'
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.material:material-icons-core'

@@ -15,7 +15,7 @@ data class AiThread(
 @Entity(indices=[Index("session","peer")])
 data class AiTurn(@PrimaryKey val id:String,val session:String,val peer:String,val at:Long,
     val channel:String,val inbound:String,val outbound:String="",val outAt:Long=0,
-    val reason:String="",val transition:String="",val tier:Tier=Tier.TEMPLATES,val note:Boolean=false)
+    val reason:String="",val transition:String="",val tier:Tier=Tier.TEMPLATES,val note:Boolean=false,val consent:String="")
 
 @Dao interface AiDao {
     @Query("SELECT * FROM AiThread WHERE session=:session AND peer=:peer")
@@ -130,7 +130,7 @@ class ConversationManager(
                         e.call -> "[${e.via.label} call]"
                         else -> e.message.take(4096)
                     }
-                    if(dao.add(AiTurn(e.id,s.id,e.peer,e.at,channel,seal(input),note=!e.call && !e.voice && !secret &&
+                    if(dao.add(AiTurn(e.id,s.id,e.peer,e.at,channel,seal(input),consent=consentFor(c),note=!e.call && !e.voice && !secret &&
                             topic !in listOf(Topic.GREETING,Topic.BYE) && input.isNotBlank()))==-1L) {
                         stopped=TurnResult("Duplicate",base.phase)
                         return@runInTransaction
@@ -185,7 +185,7 @@ class ConversationManager(
         val raw=if(phrase==Phrase.OPENING)AiText.opening(c,s,e.kind,lang,z,clock,e.label) else line(phrase)
         val info=Writing(c,s,e,lang,phrase,raw,z,clock)
         val written=if(secret || only || phrase==Phrase.REFUSAL || e.kind==Kind.UNKNOWN) DraftReply(raw)
-            else runCatching{writer.compose(info)}.getOrDefault(DraftReply(raw))
+            else runCatching{OutputPolicy.verified(info,writer.compose(info))}.getOrDefault(DraftReply(raw))
         var body=written.text
         if(last && !only && phrase!=Phrase.SIGN_OFF) body+="\n"+line(Phrase.SIGN_OFF)
         if(!body.startsWith("StatusDot") && !body.contains("AI assistant") && !body.contains("AI सहायक"))

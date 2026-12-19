@@ -49,7 +49,7 @@ import kotlin.math.roundToInt
             Options(Tier.entries,ai.tier,{it.label}){change(ai.copy(tier=it))}
             when(ai.tier){
                 Tier.TEMPLATES->Hint("No downloads. Intent rules work offline in English, Hindi and Hinglish.")
-                Tier.DEVICE->Hint("No model installed. Using smart templates.")
+                Tier.DEVICE->LocalModelPanel(vm)
                 Tier.CLOUD->Hint("Cloud replies require the optional companion and your own key.")
             }
         }

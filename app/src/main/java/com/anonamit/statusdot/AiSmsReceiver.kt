@@ -39,7 +39,7 @@ class AiSmsReceiver:BroadcastReceiver(){
 
 class LiveAssistant(private val app:StatusApp) {
     private val phone get()=app.phone
-    private val manager=ConversationManager(app.db,app,{app.time.now},app.vault::seal)
+    private val manager=ConversationManager(app.db,app,{app.time.now},app.vault::seal,app.brain)
     fun identity(c:Config,number:String,id:String,at:Long,via:Pathway,body:String=""):Inbound? {
         val key=app.vault.hash(number)
         val person=c.people.singleOrNull{it.key==key}

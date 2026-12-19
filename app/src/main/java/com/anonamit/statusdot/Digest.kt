@@ -45,6 +45,9 @@ internal fun StatusApp.finishDigests(c:Config,s:Session,at:Long) {
     if(ended.isEmpty())return
     digestReady.value=ended.first().session
     runCatching {notifyDigest(ended)}
+    if(c.ai.tier!=Tier.TEMPLATES)io.launch {
+        ended.forEach { thread->runCatching{brain.summarize(c,thread)} }
+    }
 }
 
 @SuppressLint("MissingPermission")
