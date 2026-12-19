@@ -43,7 +43,8 @@ class TestBoundaries {
         val event=now+1000
         val d=fake.call(c,session,Kind.SAVED,event,zone,false)
         assertEquals(listOf(d.body),fake.submitted)
-        assertEquals(1,d.parts)
+        assertTrue(d.body!!.startsWith(autoNotice(Language.BOTH)))
+        assertEquals(2,d.parts)
         assertEquals(d,decide(c,session,caller,event,zone,false))
         val changed=c.replace(p.copy(action=Action.RING,timing=Timing.FIRST))
         assertEquals(Action.RING,decide(changed,session,caller,event,zone,false).action)

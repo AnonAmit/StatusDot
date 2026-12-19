@@ -96,7 +96,7 @@ fun decide(c:Config,s:Session,e:CallInput,now:Long,z:ZoneId,use24:Boolean,
                 return skip("No matching outcome · ${e.verified.name.lowercase()}")
         }
     }
-    val body=render(p,lang,kind,s.end,now,z,use24) ?: return skip("Invalid template")
+    val body=automatic(render(p,lang,kind,s.end,now,z,use24),lang) ?: return skip("Invalid template")
     val parts=divide(body)
     quota(c,p,s,charges,e.key,now,z,parts)?.let{return skip(it).copy(parts=parts)}
     return Decision(action,kind,lang,p.sim?:c.sim,"Eligible",body,parts)

@@ -36,9 +36,10 @@ data class Record(@PrimaryKey val id:String,val at:Long,val mask:String,val prof
     @Upsert fun store(row:SettingsRow)
     @Insert(onConflict=OnConflictStrategy.IGNORE) fun claim(a:Attempt):Long
     @Query("SELECT * FROM Attempt WHERE id=:id") fun attempt(id:String):Attempt?
-    @Query("SELECT COUNT(*) FROM Attempt WHERE caller=:key AND arrival>:since AND arrival<=:until")
+    @Query("SELECT COUNT(*) FROM Attempt WHERE id NOT LIKE 'chat:%' AND caller=:key AND arrival>:since AND arrival<=:until")
     fun count(key:String,since:Long,until:Long):Int
-    @Query("SELECT COUNT(*) FROM Attempt WHERE arrival BETWEEN :since AND :until") fun concurrent(since:Long,until:Long):Int
+    @Query("SELECT COUNT(*) FROM Attempt WHERE id NOT LIKE 'chat:%' AND arrival BETWEEN :since AND :until") fun concurrent(since:Long,until:Long):Int
+    @Query("SELECT * FROM Attempt WHERE id LIKE 'chat:%' AND chargedAt>0") fun chatReservations():List<Attempt>
     @Query("SELECT * FROM Attempt WHERE parts>0") fun charges():List<Attempt>
     @Query("SELECT * FROM Attempt WHERE parts>0") fun usage():Flow<List<Attempt>>
     @Update fun update(a:Attempt)
@@ -98,7 +99,9 @@ class StatusApp:Application() {
     val state=MutableStateFlow<Config?>(null)
     val fault=MutableStateFlow<String?>(null)
     val phone by lazy{Phone(this)}
-    val delivery by lazy{Dispatch(this, Carrier(this))}
+    val carrier by lazy { Carrier(this) }
+    val delivery by lazy{Dispatch(this,carrier)}
+    val chatConnected = MutableStateFlow(false)
     val device by lazy{Surfaces(this)}
     private val json=Json { ignoreUnknownKeys=true; encodeDefaults=true }
     override fun onCreate(){
@@ -115,8 +118,10 @@ class StatusApp:Application() {
     @Synchronized fun read():Config {
         state.value?.let{return it}
         val c=dao.config()?.let{json.decodeFromString<Config>(vault.open(it.encrypted))} ?: Config()
-        state.value=c
-        return c
+        // Existing 1.0 profiles did not include the new notice in their SMS estimate.
+        val safe = if(c.enabled && !c.noticeReviewed) c.copy(enabled=false) else c
+        state.value=safe
+        return safe
     }
     @Synchronized fun edit(change:(Config)->Config) {
         val old=read()

@@ -105,7 +105,8 @@ fun minuteString(value:Int,h24:Boolean):String {
     var kind by remember{mutableStateOf(Kind.TRUSTED)}
     var contact by remember{mutableStateOf<Person?>(null)}
     val language=contact?.language?:p.language
-    val body=render(p,language,kind,end,d.now,d.z,d.use24)
+    val manual=render(p,language,kind,end,d.now,d.z,d.use24)
+    val body=if(p.timing==Timing.OFF) manual else automatic(manual,language)
     val eligible=allowed(p.audience,kind) && kind!=Kind.VIP && (kind!=Kind.UNKNOWN || p.generic)
     val count=remember(body) { body?.let{runCatching{SmsMessage.calculateLength(it,false)[0]}.getOrDefault(estimateParts(it))}?:0 }
     val ctx=LocalContext.current
@@ -136,11 +137,20 @@ fun minuteString(value:Int,h24:Boolean):String {
                 if((count>1 || p.compact) && kind!=Kind.UNKNOWN)
                     Toggle("Compact version",p.compact){edit(p.copy(compact=it))}
                 Link("Open SMS composer · manual"){
-                    ctx.launchVisible(Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:")).putExtra("sms_body",body))
+                    ctx.launchVisible(Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:")).putExtra("sms_body",manual.orEmpty()))
                 }
             }
         }
-        Hint("Estimates use the phone’s SMS encoding. The selected SIM divides the final text. Contact overrides may change the language.")
+        Hint("Part estimates include the automated notice when enabled. The manual composer omits it. Actual SMS parts depend on your SIM.")
+        if(d.c.chat.enabled && p.id in d.c.chat.profiles) {
+            Label("WhatsApp preview")
+            when {
+                contact?.never==true || kind==Kind.VIP -> Hint("Excluded · no reply")
+                kind!=Kind.SELECTED && kind!=Kind.TRUSTED -> Hint("Selected saved people only")
+                else -> Text(automatic(manual,language)?:"Check your template")
+            }
+            Hint("Only selected or trusted saved numbers can receive automatic WhatsApp replies.")
+        }
     }
 }
 @Composable fun TemplateEditor(p:Profile,change:(Profile)->Unit) {

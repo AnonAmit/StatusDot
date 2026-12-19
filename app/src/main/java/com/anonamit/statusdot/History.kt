@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
         Heading("History")
         Wrap {
             Link("No-send simulator"){go("Simulator")}
+            Link("WhatsApp simulator"){go("ChatTest")}
             Link("Diagnostics"){go("Access")}
         }
         Field("Search last 4 digits, profile or reason",query){query=it}
@@ -41,8 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
             Options(listOf("All")+Result.entries.map{it.name},filter){filter=it}
         }
         if(shown.isEmpty()) Panel {
-            Label(if(rows.isEmpty())"No calls recorded" else "No matching calls")
-            Hint("Only calls passed to StatusDot by Android can appear here. Test rules safely in the simulator.")
+            Label(if(rows.isEmpty())"No events recorded" else "No matching events")
+            Hint("Only supported calls and WhatsApp events shared by Android can appear here. Simulations stay separate.")
         }
         for(row in shown.take(limit)) key(row.id){
             Panel {
@@ -51,7 +52,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
                 Text(if(row.status(d.now)=="SKIPPED" && row.result=="WAITING") "Verification expired" else row.reason)
                 val t=row.at.local(d.z)
                 Hint("${t.dateLabel()} · ${t.clock(d.use24)}")
-                Hint("${row.language} · ${row.sim} · ${row.parts} part(s)")
+                if(row.id.startsWith("chat:") && row.parts==0) Hint("${row.language} · ${row.sim}")
+                else Hint("${row.language} · ${row.sim} · ${row.parts} SMS part(s)")
                 if(row.sent.isNotEmpty()) Hint("Sent ${row.sent.count{it=='1'}} · Confirmed delivered ${row.delivery.count{it=='1'}}")
                 if(row.body!=null && !d.c.privateMode) Expand("View text"){
                     val text by produceState("Opening…",row.id){

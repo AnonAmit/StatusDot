@@ -150,7 +150,7 @@ class TestCore {
         val count=AtomicInteger()
         repeat(20){pool.submit {
             if(gate.claim()) count.incrementAndGet()
-            sim.call(c.copy(hourly=1,cooldown=0),s,Kind.SAVED,start,z,true)
+            sim.call(c.copy(hourly=2,cooldown=0),s,Kind.SAVED,start,z,true)
         }}
         pool.shutdown()
         assertTrue(pool.awaitTermination(5,TimeUnit.SECONDS))

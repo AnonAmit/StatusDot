@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     val ctx=LocalContext.current
     val caps=d.caps
     val a=caps.access
+    val connected by vm.app.chatConnected.collectAsStateWithLifecycle()
     val c=d.c
     val role=rememberLauncherForActivityResult(StartActivityForResult()){vm.refresh()}
     val request=rememberLauncherForActivityResult(RequestMultiplePermissions()){vm.refresh()}
@@ -45,7 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     }
     Page {
         Heading("Access & automation")
-        Hint("Everything starts off. Screening and Contacts are needed for live call rules. Other permissions are independent.")
+        Hint("SIM screening requires the screening role and Contacts. WhatsApp only needs Contacts and notification access. Carrier SMS also requires Send SMS.")
         Panel {
             Need("Screening",a.role,"Android chooses one screening app. This can replace your caller ID or spam app. Your dialer stays the same.",caps.roleSupported){
                 runCatching{role.launch(ctx.service<RoleManager>().createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))}
@@ -78,6 +79,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
         }
         Panel {
             Label("Activation summary")
+            Hint("Automatic SMS and WhatsApp replies now identify themselves. Longer SMS may use extra paid parts. Review each preview before enabling.")
+            Text(autoNotice(Language.EN))
+            Hint(if(!c.chat.enabled) "WhatsApp · Off" else
+                "WhatsApp · Selected saved contacts · " + (if(connected) "Listener connected" else "Check notification access") +
+                    (if(c.chat.fallback) " · SMS fallback enabled" else " · No SMS fallback"))
             Text(if(c.paused)"Paused" else "Now · ${d.p.name}")
             Hint("Active profiles can silence or reject eligible calls as configured. Immediate texts may be submitted before you answer. DND and volume still apply.")
             c.profiles.filter{it.enabled && it.id!=FREE}.forEach{p->
@@ -85,10 +91,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
                 Hint(if(a.sms)"${p.timing.label} · ${p.audience.label}" else "Automatic SMS unavailable")
             }
             Hint("SMS may cost money. The carrier and default messaging app may keep sent texts. Caller ID can be spoofed.")
-            if(!c.enabled) Primary("Enable",true,a.role && a.contacts){
-                vm.save{it.copy(onboarded=true,enabled=true)}
+            if(!c.enabled || !c.simRules) Primary(if(c.enabled) "Also enable SIM calls" else "Enable SIM call rules",true,a.role && a.contacts){
+                vm.save{it.copy(onboarded=true,enabled=true,simRules=true,noticeReviewed=true)}
                 done()
-            } else Primary("Disable automation"){vm.save{it.copy(enabled=false)}}
+            }
+            if(c.chat.enabled && (!c.enabled || c.simRules)) {
+                Link("Enable WhatsApp only",connected && a.contacts) {
+                    vm.save { it.copy(onboarded=true,enabled=true,simRules=false,noticeReviewed=true) }
+                    done()
+                }
+                Hint("WhatsApp only leaves SIM calls unchanged. An explicitly enabled WhatsApp SMS fallback can still send texts.")
+            }
+            if(c.enabled) Primary("Disable automation"){vm.save{it.copy(enabled=false)}}
             Link(if(c.onboarded)"Done" else "Continue with automation off"){
                 if(!c.onboarded) vm.save{it.copy(onboarded=true,enabled=false)}
                 done()
@@ -103,11 +117,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     Page {
         Heading("Settings")
         Panel {
-            Toggle("Automation",c.enabled,"Master switch for calls and automatic SMS"){on->
+            Toggle("Automation",c.enabled,"Master switch for SIM calls, SMS and WhatsApp"){on->
                 if(on) go("Access") else vm.save{it.copy(enabled=false)}
             }
             Toggle("Pause all",c.paused,"Overrides manual, scheduled and Gaming rules."){v->vm.save{it.copy(paused=v)}}
             Link("Access & diagnostics"){go("Access")}
+            Link("WhatsApp replies"){go("Chat")}
+            Hint(if(!c.chat.enabled) "WhatsApp off · tap to set up" else if(c.chat.fallback) "Selected people · SMS fallback allowed" else "Selected people · WhatsApp only")
             Link("No-send simulator"){go("Simulator")}
         }
         Panel {

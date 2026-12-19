@@ -46,7 +46,7 @@ class Screening:CallScreeningService() {
                 val phone=app.phone
                 if(details.callDirection!=Call.Details.DIRECTION_INCOMING || !phone.unlocked || !phone.role) return@launch
                 val c=app.read()
-                if(!c.enabled || c.paused) return@launch
+                if(!c.enabled || !c.simRules || c.paused) return@launch
                 val arrival=details.creationTimeMillis
                 val handle=details.handle
                 if(handle?.scheme!="tel" || System.currentTimeMillis()-arrival !in 0..29999 ||
@@ -144,6 +144,7 @@ class Dispatch(private val app:StatusApp,private val transport:Transport) {
             val item=dao.pending().firstOrNull{it.id==id} ?: return
             val e=Json.decodeFromString<Envelope>(app.vault.open(item.sealed))
             val c=app.read()
+            if(!c.enabled || !c.simRules || c.paused) return skip(id,"SIM automation inactive")
             val p=c.profile(e.session.profile)
             val ended=item.ended.takeIf{it>0L}
             val result=when {

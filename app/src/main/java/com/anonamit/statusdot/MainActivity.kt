@@ -151,6 +151,8 @@ private val routes=listOf("Home","Schedule","History","Settings")
             composable("Games"){Games(vm,d)}
             composable("Access"){Setup(vm,d){nav.popBackStack()}}
             composable("Simulator"){Simulation(vm,d)}
+            composable("Chat"){ChatPage(vm,d,go)}
+            composable("ChatTest"){ChatTestPage(d)}
         }
     }
     draft?.let { input->
@@ -187,7 +189,7 @@ private val routes=listOf("Home","Schedule","History","Settings")
             Text(demo.body.orEmpty(),lineHeight=23.sp)
             Hint("${demo.parts} SMS part(s) · Nothing sent")
         }
-        Hint("Only eligible incoming Indian mobile calls through Android can be screened. Automatic carrier texts may cost money. Immediate replies can go out even if you answer.")
+        Hint("SIM screening supports eligible Indian mobile numbers. Automatic texts can cost money, including additional parts for the automated notice. WhatsApp replies are optional and start off.")
         Primary("Review setup",red=true){setup=true}
         Link("Explore with automation off"){vm.save{it.copy(onboarded=true)}}
     }
@@ -210,7 +212,11 @@ private val routes=listOf("Home","Schedule","History","Settings")
                 Hint(end.local(d.z).dateLabel()+" · "+d.z.id)
             } else if(s.origin!=Origin.IDLE) Hint(if(s.origin==Origin.GAME)"Detected game" else "Until you end it")
             if(c.paused) Hint("All rules and automatic replies are paused.")
-            else if(!c.enabled || !ready) Link(if(!c.enabled)"Automation off · Review setup" else "Screening needs setup"){go("Access")}
+            else if(!c.enabled || !c.simRules || !ready) Link(when {
+                !c.enabled -> "Automation off · Review setup"
+                !c.simRules -> "SIM call rules off · Review setup"
+                else -> "Screening needs setup"
+            }){go("Access")}
             else if(p.id!=FREE) {
                 val sms=when {
                     p.timing==Timing.OFF -> "No SMS"
@@ -219,6 +225,15 @@ private val routes=listOf("Home","Schedule","History","Settings")
                     else -> p.audience.label
                 }
                 Text("${p.action.label}  /  $sms",textAlign=TextAlign.Center)
+            }
+            if(c.chat.enabled && c.enabled && !c.paused) {
+                val linked by vm.app.chatConnected.collectAsStateWithLifecycle()
+                Link(when {
+                    !linked || !d.caps.access.contacts -> "WhatsApp · Check access"
+                    p.id !in c.chat.profiles -> "WhatsApp · Inactive for this status"
+                    c.chat.fallback && p.timing==Timing.FIRST -> "WhatsApp + SMS fallback · Selected people"
+                    else -> "WhatsApp · Selected people"
+                }){go("Chat")}
             }
             if(p.id==FREE && !c.paused) {
                 Hint(next?.let{

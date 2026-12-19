@@ -12,7 +12,7 @@ enum class Audience(val label: String) { SELECTED("Selected people"), SAVED("Sav
 enum class Language(val label: String) { BOTH("English + Hinglish"), EN("English"), HI("हिन्दी"), ROM("Hinglish") }
 enum class Origin { MANUAL, SCHEDULE, GAME, IDLE }
 enum class Kind { SAVED, TRUSTED, SELECTED, VIP, UNKNOWN }
-enum class Result { WAITING, QUEUED, SENT, DELIVERED, PARTIAL, FAILED, SKIPPED, UNKNOWN }
+enum class Result { WAITING, QUEUED, SENT, DELIVERED, PARTIAL, FAILED, SKIPPED, UNKNOWN, REQUESTED }
 enum class Outcome { NEW, ANSWERED, MISSED, REJECTED, BLOCKED, AMBIGUOUS, UNMATCHED }
 
 const val FREE = "Available"
@@ -75,7 +75,8 @@ fun defaults() = listOf(
     val hourly:Int=5, val daily:Int=20, val perCaller:Int=3, val retention:Int=7,
     val privateMode:Boolean=true, val sim:Int=SYSTEM_SIM, val preferred:Int=450,
     val gameEnabled:Boolean=false, val games:Set<String> = emptySet(), val notify:Boolean=false,
-    val suppressGame:Long?=null, val verified:Boolean=false
+    val suppressGame:Long?=null, val verified:Boolean=false,
+    val chat:ChatSettings=ChatSettings(), val simRules:Boolean=true, val noticeReviewed:Boolean=false
 ) {
     fun profile(id:String) = profiles.firstOrNull { it.id==id && it.enabled } ?: Profile(FREE,timing=Timing.OFF)
     fun replace(p:Profile) = copy(profiles=if (profiles.none{it.id==p.id}) profiles+p else profiles.map{if(it.id==p.id) p else it})
