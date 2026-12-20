@@ -1,0 +1,3 @@
+ddf6b1e365c87ecbdecd4fde4f59fe951a40af9c2efe4e0cd6ef1ca116c85a64  StatusDot-AI-1.2-beta.1.apk
+37e10cc9c93e2ee935faf78a8e2be9bf536368c94691a94c2b0f92bf5cf34d57  StatusDot-Cloud-1.2-beta.1.apk
+7252f398c10500f2aeee93284fda95b5ac9721edfd1f2eb57bce2b23216ec320  StatusDot-AI-1.2-beta.1-source.zip
