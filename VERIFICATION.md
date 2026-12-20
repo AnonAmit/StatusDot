@@ -55,6 +55,8 @@ The two APKs and Android Studio ZIP downloaded from the permanent GitHub links m
 | Service permission | Passed. Android reported `com.anonamit.statusdot.aibeta.bridge.GENERATE` as `prot=signature, INSTALLED` on the companion and `granted=true` on the main app. The service manifest requires this permission. |
 | Access boundaries | Passed. The main app had no Internet permission. Android reported both SMS permissions as denied on the main app and Internet access as granted on the companion. |
 
+**Signed launch remains unverified.** After both signed APKs installed, Android’s `am start -W` timed out after 13.712 seconds without confirming that the first screen had appeared. A fresh emulator lost its package service during the retry. The passing UI walkthrough used the debug APK. The timeout alone does not establish an app crash.
+
 ## Checks requiring a device or credentials
 
 No real SMS, WhatsApp messages, calls, private API requests or payments were made during verification. A hardware test is still needed for carrier delivery, dual SIM routing, the screening role and Android sound policy. WhatsApp may hide sender details or omit the Reply action. Local model inference needs the separately licensed model and a supported phone. Provider tests use offline fixtures. Live API responses and the signed cross-app service on a physical phone remain unverified.
