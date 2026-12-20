@@ -9,4 +9,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = 'StatusDot AI Beta'
-include ':app', ':engine'
+include ':app', ':bridge', ':engine'

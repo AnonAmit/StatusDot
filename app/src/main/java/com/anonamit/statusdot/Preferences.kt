@@ -163,7 +163,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
         }
         Panel {
             Label("Privacy")
-            Toggle("Private history",c.privateMode,"Turning on erases saved bodies. Local counters stay separate."){v->vm.save{it.copy(privateMode=v)}}
+            Toggle("Private history",c.privateMode,"Hides ordinary reply bodies. AI transcripts remain encrypted for the digest until cleared or expired."){v->vm.save{it.copy(privateMode=v)}}
             Count("History retention · days",c.retention,1..90){n->vm.save{it.copy(retention=n)}}
             Hint("Use Pause all to stop automation immediately. To restore a previous screener, open Android’s default apps settings.")
             val ctx=LocalContext.current

@@ -101,6 +101,7 @@ class StatusApp:Application() {
     val fault=MutableStateFlow<String?>(null)
     val phone by lazy{Phone(this)}
     val carrier by lazy { Carrier(this) }
+    val cloud by lazy { CloudModels(this) }
     val localModel by lazy { LocalModel(this) }
     val brain by lazy { ReplyBrain(this) }
     val assistant by lazy { LiveAssistant(this) }

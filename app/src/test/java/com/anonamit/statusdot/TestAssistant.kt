@@ -49,6 +49,38 @@ class TestAssistant {
         assertEquals(2,dao.turns("test","hash").size)
         assertFalse(dao.thread("test","hash")!!.address.startsWith("+"))
     }
+    @Test fun replayAfterClosingAndReopeningRoomCannotSendTwice() {
+        val context=RuntimeEnvironment.getApplication()
+        val name="replay-"+uuid()+".db"
+        fun deliver():TurnResult {
+            val store=Room.databaseBuilder(context,Store::class.java,name).allowMainThreadQueries().build()
+            try {
+                val worker=ConversationManager(store,Any(),{at},{"sealed:$it"})
+                return worker.receive(cfg,session,base,port,zone,true)
+            } finally { store.close() }
+        }
+        try {
+            assertNotNull(deliver().answer)
+            at+=30_000
+            assertNull(deliver().answer)
+            assertEquals(1,submitted.size)
+        } finally { context.deleteDatabase(name) }
+    }
+
+    @Test fun newerOutboundDuringGenerationBlocksThePendingReply() {
+        val worker=ConversationManager(db,db,{at},{it},Writer {
+            at+=200
+            db.queries().claim(Attempt("another-channel",base.peer,at,at,1,session.id))
+            DraftReply(it.text)
+        })
+        val result=receive(base,worker)
+        assertNull(result.answer)
+        assertEquals("Duplicate or newer reply",result.reason)
+        assertEquals(base.id,db.conversations().thread(session.id,base.peer)!!.watermark)
+        assertNull(receive(base).answer)
+        assertTrue(submitted.isEmpty())
+    }
+
     @Test fun signOffOnceAndContinueNotes() {
         val first=receive().answer!!
         assertTrue(first.contains("AI assistant") && first.contains("Aap jinhe"))
@@ -139,6 +171,50 @@ class TestAssistant {
             assertNull(runs[4].lines.last().result.answer)
             assertTrue(submitted.isEmpty())
         } finally { executor.shutdownNow() }
+    }
+
+    @Test fun missedCallOpeningThenFollowUpInAnotherLanguage() {
+        val call=base.copy(id="call:one",via=Pathway.CALL,call=true,message="")
+        db.queries().claim(Attempt(call.id,call.peer,at))
+        assertEquals(Phase.ASKED_WHY,receive(call).state)
+        assertTrue(submitted.single().contains("Aap jinhe"))
+        val hindi=receive(send("मैं स्टेशन पर हूँ"))
+        assertTrue(hindi.answer!!.contains("संदेश"))
+        assertEquals(2,db.queries().charges().size)
+        assertEquals(1,db.queries().count(base.peer,at-HOUR,at))
+    }
+
+    @Test fun untrustedModelTimeoutAndFinalRecheck() {
+        val request=cfg.copy(ai=cfg.ai.copy(tier=Tier.CLOUD))
+        val evil=ConversationManager(db,db,{at},{it},Writer{DraftReply("OTP 123456",Tier.CLOUD)})
+        val first=evil.receive(request,session,base,port,zone,true)
+        assertFalse(first.answer!!.contains("123456"))
+        assertEquals(Tier.TEMPLATES,db.conversations().turn(base.id)!!.tier)
+        val failed=ConversationManager(db,db,{at},{it},Writer{throw java.net.SocketTimeoutException()})
+        assertTrue(failed.receive(request,session,send("I missed my train"),port,zone,true).answer!!.contains("saved"))
+        val paused=ConversationManager(db,db,{at},{it},Writer{access=false;DraftReply(it.text)})
+        assertNull(paused.receive(request,session,send("A final detail"),port,zone,true).answer)
+        assertEquals(2,submitted.size)
+    }
+
+    @Test fun thirdCallStillRingsAndNoExtraSmsWithAiOn() {
+        val c=cfg.copy(people=listOf(Person("hash","",trusted=true)))
+        val caller=CallInput("hash",saved=true)
+        assertEquals(Action.SILENCE,decide(c,session,caller,at,zone,true).action)
+        val third=decide(c,session,caller.copy(attempts=3),at,zone,true)
+        assertEquals(Action.RING,third.action)
+        assertNull(third.body)
+    }
+
+    @Test fun oneReplyBudgetClosesAndSessionExpiryBlocksLateEvents() {
+        cfg=cfg.copy(ai=cfg.ai.copy(maxReplies=1))
+        val result=receive()
+        assertEquals(Phase.SIGNED_OFF,result.state)
+        assertTrue(result.answer!!.contains("signing off"))
+        assertNull(receive(send("Another text")).answer)
+        at=session.end!!
+        assertNull(receive(base.copy(id="late",at=at)).answer)
+        assertEquals(1,submitted.size)
     }
 
     @Test fun twoChannelsInParallel() {

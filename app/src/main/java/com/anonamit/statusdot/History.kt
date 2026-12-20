@@ -50,7 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
         }
         if(shown.isEmpty()) Panel {
             Label(if(rows.isEmpty())"No events recorded" else "No matching events")
-            Hint("Only supported calls and WhatsApp events shared by Android can appear here. Simulations stay separate.")
+            Hint("Supported calls, SMS and WhatsApp events appear here. Simulations stay separate.")
         }
         for(row in shown.take(limit)) key(row.id){
             Panel {

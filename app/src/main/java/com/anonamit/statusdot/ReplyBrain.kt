@@ -59,7 +59,7 @@ class ReplyBrain(private val app:StatusApp):Writer {
         return when(c.ai.tier) {
             Tier.TEMPLATES->null
             Tier.DEVICE->app.localModel.generate(system,task)
-            Tier.CLOUD->null
+            Tier.CLOUD->app.cloud.generate(c,system,task)
         }
     }
     override fun compose(request:Writing):DraftReply {

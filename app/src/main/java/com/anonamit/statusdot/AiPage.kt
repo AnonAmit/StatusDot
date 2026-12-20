@@ -50,7 +50,7 @@ import kotlin.math.roundToInt
             when(ai.tier){
                 Tier.TEMPLATES->Hint("No downloads. Intent rules work offline in English, Hindi and Hinglish.")
                 Tier.DEVICE->LocalModelPanel(vm)
-                Tier.CLOUD->Hint("Cloud replies require the optional companion and your own key.")
+                Tier.CLOUD->CloudPanel(vm,d,ai,::change)
             }
         }
         Panel {
@@ -108,7 +108,7 @@ import kotlin.math.roundToInt
         }
         val validName=Guard.name(ai.name,"").isNotEmpty()
         val validTemplates=ai.templates.values.all{AiText.valid(it)}
-        if(!validName)Hint("Enter a first name using letters only.")
+        if(!validName && ai.enabled)Hint("Enter a public first name using letters only.")
         if(!validTemplates)Hint("Fix or reset invalid templates before saving.")
         Primary("Save AI settings",true,!ai.enabled || (validName && validTemplates)){
             if(ai.enabled)confirm=true else save()

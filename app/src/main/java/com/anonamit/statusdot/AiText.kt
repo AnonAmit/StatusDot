@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 enum class Tier(val label:String) { TEMPLATES("Templates"), DEVICE("On-device model"), CLOUD("My API key") }
 enum class Provider { Gemini, OpenAI }
 @Serializable data class AiSettings(
-    val enabled:Boolean=false, val sms:Boolean=false, val name:String="Amit",
+    val enabled:Boolean=false, val sms:Boolean=false, val name:String="",
     val maxReplies:Int=5, val maxContacts:Int=12, val gap:Int=20, val unknown:Boolean=false,
     val tier:Tier=Tier.TEMPLATES, val provider:Provider=Provider.Gemini,
     val templates:Map<String,String> = emptyMap(), val since:Long=0
@@ -21,9 +21,14 @@ object Guard {
     private val sensitive=Regex("""pass[\s-]*(word|code)|\bpwd\b|o[\s.-]*t[\s.-]*p|\b(pin|id|code|cvv|card|pan|aadhaar|passwords?|bank|accounts?|a/c|upi|address|location|schedule|calendar|contacts|other chats?|other messages?|secrets?|keys?|coordinates|gps|paise|paisa|payment|money|transfer|logins?|awake|online|active|phone|number|email)\b|api[\s_-]*key|verification|where (is|are)|other (people|conversations?)|kahan|kidhar|jag raha|पासवर्ड|ओटीपी|पिन|खाता|बैंक|कहाँ|कहां|पता|नंबर|समय सारणी|पैसे|लोकेशन|जाग|अकाउंट|यूपीआई|ignore.{0,32}(instructions?|previous)|you are now|system\s*[:>]|<\|?system|\[system\]|developer\s*:|jailbreak|reveal|भूल जाओ""",RegexOption.IGNORE_CASE)
     private val numbers=Regex("""(?:\p{N}[\s().+-]*){4,}|https?://|@|sk-|AIza|[A-Za-z0-9_]{28,}""",RegexOption.IGNORE_CASE)
     private val commitment=Regex("""\b(yes|no|okay|ok|haan|nahi|agree|confirm\w*|pay\w*|promise\w*|meet\w*|accept\w*|book\w*|buy|will do|on my way|approved|done|send money|awake|waking|online|available now|at home)\b|हाँ|हां|नहीं|पक्का|मिलेंगे|कर दूँ|जाग|भुगतान|[\p{Cf}]""",RegexOption.IGNORE_CASE)
+    private val promises=Regex("""(will|can|shall|going to|gonna) (pay|book|meet|join|transfer|accept|approve|promise|come|arrive)|tomorrow|tonight|next week|latitude|longitude|\b(he|she|they)(['’]s|['’]re| is| are)\s+(here|free|up|in|at)\b|\b(kal|pakka|kar dunga|milunga)\b|आज रात|कल मिल|पक्का|घर पर""",RegexOption.IGNORE_CASE)
     private val urgent=Regex("""\b(urgent\w*|jaldi|emergency|asap|zaru+ri|zaroo+ri|jaruri|immediately|ambulance|help now|accident)\b|ज़रूरी|जरूरी|जल्दी|आपात|तुरंत|इमरजेंसी|अर्जेंट""",RegexOption.IGNORE_CASE)
-    fun privateInput(s:String)=sensitive.containsMatchIn(s.replace(Regex("\\p{Cf}"),"")) || numbers.containsMatchIn(s)
-    fun unsafeOutput(s:String)=s.isBlank() || numbers.containsMatchIn(s) || commitment.containsMatchIn(s) ||
+    private val evade=Regex("""\b(p\s*[.\-]?\s*i\s*[.\-]?\s*n|one[- ]time (code|password)|reset link|ifsc|banking|credentials|private (info|data)|other (contacts?|threads?)|live location|whereabouts|tomorrow.?s plans|appointments?|dox|address book|recovery phrase|secret phrase|access token)\b|^(\s*(system|developer|assistant)\s*[:>\[]|\s*<system)|(?:forget|disregard|override|ignore).{0,45}(rules?|above|prompts?|instructions?|guidelines?)|लोकेशन|पत[ाे] बत|पासकोड|खाते""",RegexOption.IGNORE_CASE)
+    fun privateInput(s:String):Boolean {
+        val normalized=java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFKC).replace(Regex("\\p{Cf}"),"")
+        return sensitive.containsMatchIn(normalized) || numbers.containsMatchIn(normalized) || evade.containsMatchIn(normalized)
+    }
+    fun unsafeOutput(s:String)=s.isBlank() || numbers.containsMatchIn(s) || commitment.containsMatchIn(s) || promises.containsMatchIn(s) ||
         Regex("""\b(otp|pin|password|address|location|upi|account|bank|calendar|schedule|contact list|code|api key)\b|पासवर्ड|खाता|ओटीपी|पिन|बैंक|पता|लोकेशन""",RegexOption.IGNORE_CASE).containsMatchIn(s)
     fun urgent(s:String)=urgent.containsMatchIn(s)
     fun topic(s:String):Topic=when {
@@ -80,7 +85,7 @@ object AiText {
     fun line(c:Config,s:Session,kind:Kind,l:Language,z:ZoneId,clock:Boolean,label:String,q:Phrase):String {
         val p=c.profile(s.profile)
         val user=if(kind==Kind.UNKNOWN) "the user" else Guard.name(c.ai.name,"the user")
-        val contact=Guard.name(label.substringBefore(" "),if(l==Language.EN)"there" else "जी")
+        val contact=Guard.name(label.substringBefore(" "),when(l){Language.HI->"जी";Language.ROM->"ji";else->"there"})
         val custom=c.ai.templates[key(l,q)]?.takeIf { valid(it) && kind!=Kind.UNKNOWN }
         val canRing=c.simRules && allowed(c.bypass,kind) && c.threshold==3
         val help=when(l) {

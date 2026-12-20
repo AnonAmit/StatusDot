@@ -98,7 +98,7 @@ class ConversationManager(
                 val old=dao.thread(s.id,e.peer)
                 val existing=dao.turn(e.id)
                 if(existing!=null && (!resume || existing.reason!="Batching" || old?.watermark!=e.id) ||
-                    resume && existing==null || old?.closed!=0L && old!=null) {
+                    resume && existing==null || (old!=null && old.closed!=0L)) {
                     stopped=TurnResult("Duplicate or superseded",old?.phase?:Phase.NEW)
                     return@runInTransaction
                 }
@@ -114,6 +114,7 @@ class ConversationManager(
                 val priority=when {
                     secret || base.pending==Phrase.REFUSAL->Phrase.REFUSAL
                     topic==Topic.EMERGENCY -> Phrase.EMERGENCY
+                    base.pending==Phrase.EMERGENCY -> Phrase.EMERGENCY
                     urgent || base.pending==Phrase.URGENT -> Phrase.URGENT
                     e.voice -> Phrase.VOICE
                     else->null

@@ -36,7 +36,7 @@ fun ChatPage(vm: StatusVM, d: Display, go: (String) -> Unit) {
         "Save rules", { confirm = false }) { save() }
     Page {
         Heading("WhatsApp replies")
-        Hint("Use your current status to reply to selected saved contacts. Calls keep ringing normally. Changes take effect when saved.")
+        Hint("Use your current status to reply to selected saved contacts. Calls keep ringing normally. Changes take effect when saved. AI mode uses its own reply rules.")
         Panel {
             Label("Notification access")
             Text(when {
@@ -44,7 +44,7 @@ fun ChatPage(vm: StatusVM, d: Display, go: (String) -> Unit) {
                 connected -> "Listener connected"
                 else -> "Access granted · Waiting for Android"
             })
-            Hint("Android can share notifications from all apps, including private messages. StatusDot ignores other apps, uses sender metadata and checks for automated messages locally. It never saves incoming message text.")
+            Hint("Android can share notifications from all apps, including private messages. StatusDot ignores other apps, uses sender metadata and checks for automated messages locally. AI mode saves encrypted conversation text for up to seven days. Fixed replies never save incoming text.")
             Link("Open notification access") {
                 ctx.launchVisible(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             }
@@ -75,7 +75,7 @@ fun ChatPage(vm: StatusVM, d: Display, go: (String) -> Unit) {
         Panel {
             Label("Recipients")
             Text("$selected selected or trusted")
-            Hint("Only saved Indian mobiles you mark Selected or Trusted are eligible. VIP and Never text always win. No name matching or numbers from message text.")
+            Hint("Mark saved Indian mobiles Selected or Trusted to allow replies. VIP and Never text always win. No name matching or numbers from message text.")
             Link("Choose people") { go("People") }
             if(c.ai.enabled) Hint("AI Replies applies its own reply count and gap. Profiles that explicitly allow unknown replies also permit verified unsaved numbers. Carrier fallback stays limited to selected saved contacts.")
             else Hint("One reply per person per session across both WhatsApp apps, with at least 15 minutes between replies. The profile cooldown also applies.")

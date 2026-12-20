@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <permission android:name="${applicationId}.GENERATE" android:protectionLevel="signature"/>
+    <queries>
+        <package android:name="com.anonamit.statusdot.aibeta"/>
+        <package android:name="com.anonamit.statusdot.aibeta.debug"/>
+    </queries>
+    <application android:label="StatusDot AI · Cloud companion" android:allowBackup="false"
+        android:icon="@mipmap/ic_cloud" android:dataExtractionRules="@xml/exclusions"
+        android:fullBackupContent="false" android:usesCleartextTraffic="false">
+        <service android:name=".ProviderService" android:exported="true"
+            android:permission="${applicationId}.GENERATE"/>
+    </application>
+</manifest>
