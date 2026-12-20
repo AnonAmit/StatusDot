@@ -1,74 +1,51 @@
-![StatusDot for Android by AnonAmit. Home and Sleeping with a 7:30 AM wake time.](docs/images/statusdot-android.png)
+# StatusDot AI Beta for Android
 
-# StatusDot 1.1 preview · Android call screening, WhatsApp and SMS auto-reply
+StatusDot answers eligible calls and messages while you’re busy, then gives you a private digest when your status ends. It supports Indian mobile numbers (+91), English, हिन्दी and Hinglish, and Android 10–16.
 
-Set a time when you’ll be free, choose whose calls can ring, and preview the text callers will receive. StatusDot runs on your phone and supports Indian mobile numbers (+91), dual SIM, and replies in English, Hindi and Hinglish.
+**[Download the AI beta](https://github.com/AnonAmit/StatusDot/releases/tag/v1.2-beta.1)** · [Permissions and privacy](PRIVACY.md) · [Device checks](DEVICE_TESTS.md) · [Build verification](VERIFICATION.md)
 
-**[WhatsApp setup and safe testing](WHATSAPP.md)** · [Preview builds](https://github.com/AnonAmit/StatusDot/actions?query=branch%3Afeature%2Fwhatsapp-1.1) · [Stable branch](https://github.com/AnonAmit/StatusDot/tree/main) · [1.0 preview](https://github.com/AnonAmit/StatusDot/releases/tag/v1.0-preview.1)
+This is a separate test app owned by [AnonAmit](https://github.com/AnonAmit). It installs alongside 1.0 and 1.1 with separate settings and data. **Pause any other installation before enabling real replies.** Android can have only one call screening app. Selecting this beta can replace your caller ID or spam filter.
 
-> **1.1 development build** · Android 10 or newer. The debug build installs separately as StatusDot 1.1 Preview. Keep live automation off in other installations. The screenshots, original build guide and historical verification report below describe 1.0. Real WhatsApp and carrier behavior require a consenting device test. All automatic messages now start with a disclosure, which may add billable SMS parts.
+## Try it before granting access
 
-## Quiet hours with a way through
+1. Download **StatusDot-AI-1.2-beta.1.apk** from the release notes. Compare the SHA-256 digest with `SHA256SUMS.txt`. The standard build includes LiteRT-LM for arm64-v8a and x86_64.
+2. Choose **Explore with automation off → History → AI simulator**. No account, SIM, key, model, or permissions are needed.
+3. Try the five scripts. Follow the transitions from greeting to sign-off, test a private request and an emergency, and check the voice note and duplicate delivery cases. The simulator uses a separate in-memory Room database, a three-reply limit and a recording transport. Nothing is transmitted.
+4. In **Settings → AI Replies**, enter your first name, choose your reply limits and review the text in each language. Save before leaving. AI Replies and the main automation switch both start off.
 
-Say it’s 11:45 PM and you want to sleep until 7:30 AM. Choose **Sleeping → Wake up at**. StatusDot shows tomorrow’s date and a duration of 7 hours 45 minutes. Choose **Silence**, enable replies for saved contacts, and share your wake time with trusted people only.
+## Set up live replies
 
-![StatusDot UI mockups showing the wake-time picker, English and Hinglish SMS preview and early wake button](docs/images/sleep-and-sms.png)
+- **People & languages** lets you mark trusted and selected contacts. VIP callers keep ringing. VIP and Never text contacts never receive AI messages. Time sharing follows the profile, including its trusted-only switch. Unknown numbers need the profile’s explicit unknown-number permission. By default they only get a generic opening. They never get a name, status details or end time.
+- **Access & diagnostics** lets you enable individual capabilities. Choose SIM call rules only if you want screening. Incoming SMS needs Contacts, Receive SMS, Send SMS, an eligible profile with SMS enabled and a working outgoing SIM. Android may restrict permissions for sideloaded apps. The simulators work if you decline.
+- **WhatsApp replies** lets you choose personal or business notifications, events and profiles. Enable notification access only after reading the privacy explanation. For verified selected or trusted contacts the assistant uses the notification’s Reply action. No audio is downloaded. A voice note prompts the sender to type. A missed call can receive an opening if Android exposes enough caller details. A separate explicit switch permits paid SMS fallback only when Reply is missing and immediate SMS is enabled. It never retries a dispatched WhatsApp reply over SMS.
+- Start Sleeping, Working, Busy, Gaming, Studying, Gym or a custom status. The normal call bypass still applies. With the default rules, a saved contact’s third distinct SIM call within five minutes rings through. Phone volume, Do Not Disturb and other Android settings still apply.
+- Automatic replies identify StatusDot. Follow-ups share a 20-second minimum gap across channels. The default limit is five replies, including the sign-off. Earlier SMS part caps, once-only settings and recipient limits take precedence. A delayed reply can be dropped if the process stops, the notification disappears or a safety check changes. A reserved or uncertain handoff is never retried.
+- **I’m awake** ends the active session. Open **History → Wake-up digest** to review urgent and private requests first, expand the thread or open the dialer, SMS composer or WhatsApp. Grant notification permission for the end reminder. Background alarms may run late. Reply eligibility is checked against the actual end time on every handoff.
 
-With automation enabled, the default repeat-caller rules work like this for a trusted saved contact.
+## Choose a reply engine
 
-| Call | What StatusDot does |
-| --- | --- |
-| 1:10 AM | Silences the call and requests one bilingual SMS if the permissions, SIM and limits allow it. |
-| 1:12 AM | Silences the call and skips another reply during the cooldown. |
-| 1:14 AM | Lets the third distinct call ring without sending a text. Your phone’s volume and Do Not Disturb settings still apply. |
-| 7:30 AM | Stops applying Sleeping rules, including at the exact cutoff. |
+| Engine | Setup | Data use |
+| --- | --- | --- |
+| Smart templates | Default. Edit wording per language, including the opening, refusal and sign-off. | Entirely local processing. No model download. |
+| On-device model | Choose **Open model download**. In the browser, review the Gemma terms and download the standard Gemma 3 270M Q8 file (304,005,120 bytes). Import it with the system picker. Delete it and its cache from the same panel. | LiteRT-LM runs locally on a supported 64-bit CPU. Only import the official file. The app checks its header and size. The browser handles any sign-in and download. |
+| My API key | Install the companion APK from the same release. Choose Gemini or OpenAI, save that provider’s key, then explicitly enable the tier. Remove the key in settings or uninstall the helper to remove its network access. | Eligible message text and context go to the chosen provider. Usage charges and provider retention may apply. |
 
-An example when you choose to share the wake time with this person
+Android grants INTERNET at installation, with no runtime permission prompt. The main APK omits it. The optional **StatusDot Cloud** APK has no launcher and exposes a signature-protected bound service to this beta. It cannot access SMS, notifications, contacts or history. It accepts one generation request at a time from the matching signed app. Only cloud mode can invoke it.
 
-> This is an automated reply from StatusDot.<br>
-> The person you're calling is asleep. Please call after 7:30 AM.<br>
-> Aap jinhe call kar rahe hain, woh abhi so rahe hain. 7:30 AM ke baad call karein.
+All tiers share the same conversation manager. Models generate constrained replies from wording approved for the current language and conversation state. A free-form answer, sensitive content, unexpected reply, timeout, missing model, API error or rate limit falls back to local text. The digest accepts only a short extract from this contact’s eligible notes. It uses the first note when a model is unavailable. Review the [privacy details](PRIVACY.md) before enabling transcripts or cloud mode.
 
-The mockup shows the default preview with time sharing off. [View the six original Android emulator captures](screenshots/README.md) or [download the UI pack](https://github.com/AnonAmit/StatusDot/raw/refs/heads/downloads/v1.0-preview.1/StatusDot-1.0-preview.1-ui.zip).
+## Build the Android Studio project
 
-## What you can customize
-
-- **Call screening** — Let calls ring, silence them or explicitly decline them. Set VIP exceptions, a repeat-caller bypass and a separate never-text list.
-- **Auto-replies** — Send on the incoming call, wait for a verified missed or manually declined call, or turn texting off. Immediate replies can go out even if you answer.
-- **Profiles and schedules** — Use Sleeping, Working, Busy, Gaming, Studying, Gym or your own profiles. Set a duration, an exact end time, or an overnight weekly schedule. Optional game detection uses Android Usage Access.
-- **SMS language and cost** — Edit templates per profile and language. Choose a SIM, review message parts, and cap replies by hour, day and recipient. The default template combines English and Hinglish.
-- **Quick access** — Start from a Quick Settings tile, check a home-screen widget or extend a session from the optional notification. **I'm awake** ends Sleeping early.
-- **Local history** — Look up a masked number or a reason for a skipped text. See sent and confirmed delivery results separately.
-
-## Try it without sending a message
-
-1. Open the latest successful preview build and download the **StatusDot-1.1-preview** artifact. Extract it and verify the SHA-256 checksums before installing the debug APK.
-2. Select **Explore with automation off**. Open **History → No-send simulator**.
-3. Choose **Sleeping** and **Trusted**. Set the simulated clock to 11:45 PM and the session end to 7:30 AM. Tap **Simulate call**, then **Call again +2 min** twice.
-4. Check the reply, cooldown and repeat-caller decisions. The simulator keeps separate counters and cannot send SMS.
-
-### Before you enable live rules
-
-Open **Settings → Access & diagnostics**. Choosing StatusDot as your call screening app can replace your current caller ID or spam filter. Your regular dialer stays in place. Android or the installer may restrict automatic SMS and call-log access. You can still use previews, the simulator and the manual SMS composer.
-
-**Automation** enables live actions. **Pause all** suspends them while your schedules and session clocks keep running. Read the [permission and dual-SIM guide](GUIDE.md#optional-access-and-diagnostics) and use the [two-phone checklist](DEVICE_TESTS.md) before relying on a rule.
-
-StatusDot screens ordinary SIM calls. Optional WhatsApp and WhatsApp Business notification support can request a reply or send an explicitly approved SMS fallback. It cannot screen or answer internet calls. It has no Internet permission, analytics, accounts or ads. [How data is handled](PRIVACY.md)
-
-## Build from source
-
-Open the project in Android Studio with JDK 21, Android SDK 36 and Build Tools 36.0.0. It uses Kotlin, Jetpack Compose, Material 3, Room and DataStore.
+Use JDK 21, SDK 36, Build Tools 36.0.0 and the Gradle wrapper. Open the folder containing `settings.gradle`.
 
 ```sh
-git clone https://github.com/AnonAmit/StatusDot.git
+git clone --branch beta/ai-replies https://github.com/AnonAmit/StatusDot.git
 cd StatusDot
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew :app:testDebugUnitTest :bridge:testDebugUnitTest
+./gradlew :app:testReleaseUnitTest :bridge:testReleaseUnitTest :app:lintRelease :bridge:lintRelease
+./gradlew :app:assembleRelease :bridge:assembleRelease
 ```
 
-On Windows, use `.\gradlew.bat`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The release tasks produce unsigned APKs. Sign both with the same private key. Keep signing material outside the project. To run Android tests on a clean 32-bit x86 emulator use `./gradlew -PwithoutNativeModel :app:connectedDebugAndroidTest`. That flag excludes the native model binaries for testing. The debug package names have an additional `.debug` suffix.
 
-[Build instructions and Nothing OS setup](GUIDE.md) · [Verification report](VERIFICATION.md) · [1.1 source ZIP](https://github.com/AnonAmit/StatusDot/archive/refs/heads/feature/whatsapp-1.1.zip) · [Change log](CHANGELOG.md)
-
-## Project
-
-Owned and maintained by [AnonAmit](https://github.com/AnonAmit). See [third-party notices](NOTICES.md). When [reporting a bug](https://github.com/AnonAmit/StatusDot/issues/new/choose), leave out phone numbers, contact names, SMS content and call logs.
+The [original setup guide](GUIDE.md) covers SIM selection, scheduling, Nothing OS, widgets and the Quick Settings tile. The [WhatsApp guide](WHATSAPP.md) explains how notification identities are verified. Screenshots in this tree document the earlier 1.0 interface. See [third-party notices](NOTICES.md) and the [license](LICENSE).

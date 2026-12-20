@@ -22,3 +22,14 @@ Use two consenting adults' phones and a private test window. Use a fresh install
 - [ ] Check one-time and weekly overnight schedules, skip, reorder overlapping rules, end early, travel, DST if possible, reboot before and after first unlock, prolonged screen-off/idle (Doze), time-zone change, role loss and revoked Contacts/SMS. Calls before unlock or without reliable state must pass without SMS. A delayed background update cannot extend authorization.
 - [ ] With Usage Access, test a selected game, incoming-call overlay, brief app switch, exit beyond eight seconds, lock and access loss. Compare against a manual override. Confirm it never auto-replies based on a guessed game.
 - [ ] Search History by last four digits and reason. Clear local history and confirm cooldown still applies. Check the default messaging app separately. End the test by pausing, disabling automation, restoring the previous screening app, revoking optional access and removing test alarms.
+
+## AI beta checks
+
+- [ ] Use the AI simulator with every permission declined. Test all five scenarios. Confirm no entries in real history, SMS, or WhatsApp.
+- [ ] On two consenting devices, start Sleeping. Check a trusted call opens one conversation. Reply by SMS, then by WhatsApp. Test the 20-second minimum gap, three calls, monthly carrier restrictions, hourly parts and daily recipient limits.
+- [ ] Test incoming SMS with two SIMs, a removed SIM, pending airplane mode, a number missing from Contacts, a VIP and a never-text contact. Check that outgoing SIM choice remains stable. Test denial and revocation.
+- [ ] Compare a direct message, missed call, group, voice note, hidden identity, duplicate notification and a removed Reply action. Test paid fallback only after reviewing both numbers and costs. Check that no second channel follows an uncertain handoff.
+- [ ] Test Hindi, Hinglish and English, a private request and a fake system instruction. Test maximum replies 1 and 10. Ensure replies cease at sign-off while new notes continue.
+- [ ] End the session from Home and the notification. Verify a private digest, urgency ordering, expand/collapse, masked history and correct dialer/WhatsApp/SMS targets. Test expiry, reboot, manual cleanup and app stop.
+- [ ] On a supported 64-bit device, import the official model, disconnect data, try a conversation, delete the model, and verify fallback. Test low memory and malformed model rejection.
+- [ ] For cloud testing, use only consented synthetic text and your own test credentials. Check missing companion, invalid key, quota failure, successful responses, provider changes, offline fallback, and key deletion. Check the host and companion have separate permissions.
