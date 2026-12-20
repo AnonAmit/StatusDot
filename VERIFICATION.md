@@ -1,6 +1,6 @@
 # StatusDot AI Beta verification
 
-This report applies to `v1.2-beta.1` on `beta/ai-replies`. The beta uses its own Android application ID and dedicated test signing certificate. The public 1.0 and 1.1 packages retain their own data.
+This report covers [v1.2-beta.1](https://github.com/AnonAmit/StatusDot/releases/tag/v1.2-beta.1), built from [02ca6eb](https://github.com/AnonAmit/StatusDot/commit/02ca6eb9fa94db3f5738949040ff6f512f2e16ef) on `beta/ai-replies`. The beta uses its own Android application ID and dedicated test signing certificate. The public 1.0 and 1.1 packages retain their own data.
 
 ## Automated coverage
 
@@ -34,9 +34,26 @@ Warnings cover available dependency and plugin updates, Android KTX suggestions,
 
 The certificate SHA-256 fingerprint for both APKs is `3a71d8060aca55dfbe5e828458339c99f0ef9acac2a239a1984bcdc0b6320d66`. The individual file hashes are in the release’s `SHA256SUMS.txt`.
 
-## Android instrumentation
+## Connected Android tests
 
-The instrumented test APK compiled. The software-only Android 10 x86 emulator restarted its system process repeatedly during boot. Later installation attempts timed out while Android was compiling packages. The instrumentation runner did not produce a result during this verification window. The four connected tests are unverified. They are excluded from the 57 tests above.
+**4 of 4 passed** in 194.465 seconds on a no-SIM Android 10 emulator (API 29, x86). AndroidJUnitRunner ran these tests against the debug build. They are separate from the 57 JVM and Robolectric tests per variant.
+
+| Test | Result |
+| --- | --- |
+| `ChatParsingTest.replyRouteIsBoundToThePostingPackage` | Passed. A synthetic Reply action was accepted only for the posting package. |
+| `ChatParsingTest.privateOrAmbiguousEventsAreRejected` | Passed. Group, unidentified, automatic and summary notifications were rejected. |
+| `JourneyTest.offlineSleepAndSimulator` | Passed. The walkthrough started, extended and ended Sleeping, visited Schedule and History, and checked the WhatsApp and call simulators with automation off. |
+| `JourneyTest.durableReservationAndDuplicateCallbacks` | Passed. Concurrent reservations and duplicate callbacks preserved the expected counts after reopening the database. |
+
+## Signed release APKs
+
+The two APKs and Android Studio ZIP downloaded from the permanent GitHub links matched the published [SHA-256 manifest](https://github.com/AnonAmit/StatusDot/raw/e4047fb1e19aeb554fc1c9a5095812de689eb978/v1.2-beta.1/SHA256SUMS.txt). Both APKs passed signature verification with the same certificate.
+
+| Android 10 package check | Result |
+| --- | --- |
+| Co-installation | Passed. Android installed both release APKs and reported separate package paths for `com.anonamit.statusdot.aibeta` and `com.anonamit.statusdot.aibeta.bridge`, each at version `1.2-beta.1`. |
+| Service permission | Passed. Android reported `com.anonamit.statusdot.aibeta.bridge.GENERATE` as `prot=signature, INSTALLED` on the companion and `granted=true` on the main app. The service manifest requires this permission. |
+| Access boundaries | Passed. The main app had no Internet permission. Android reported both SMS permissions as denied on the main app and Internet access as granted on the companion. |
 
 ## Checks requiring a device or credentials
 
